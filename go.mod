@@ -6,7 +6,7 @@ toolchain go1.27.5
 
 require (
 	github.com/google/uuid v1.6.0
-	github.com/oapi-codegen/runtime v1.9.1
+	github.com/oapi-codegen/runtime v1.10.0
 )
 
 require (
