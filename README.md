@@ -9,15 +9,7 @@ The legacy API at `/external/v1` (virtual machines, spot instances, Kubernetes, 
 ## Install
 
 ```sh
-go get github.com/emma-community/emma-go-sdk-v3@v0.4.0
-```
-
-While the repository is private, tell Go not to use the public module proxy
-and checksum database for it, and let git authenticate to GitHub (for example
-with `gh auth setup-git`):
-
-```sh
-go env -w GOPRIVATE=github.com/emma-community/emma-go-sdk-v3
+go get github.com/emma-community/emma-go-sdk-v3@v0.5.0
 ```
 
 ## Quickstart

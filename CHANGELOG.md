@@ -3,7 +3,7 @@
 All notable changes to this module. Versions follow [Semantic Versioning](https://semver.org/);
 until v1 the API is **experimental** and any `v0.x` release may change it.
 
-## Unreleased
+## v0.5.0 (2026-12-17)
 
 ### Generated packages
 
@@ -27,6 +27,10 @@ until v1 the API is **experimental** and any `v0.x` release may change it.
   longer names where they came from.
 - **`internal/leakcheck`** fails if any committed file names emma's private
   repositories, source code or internal tracking.
+- **The repository is public.** Its history starts at v0.5.0: v0.1.0–v0.4.0
+  were never public and cannot be fetched from it. Their notes below are kept
+  for reference; callers on them move to v0.5.0. Building no longer needs
+  `GOPRIVATE` or access to a private repository.
 
 ## v0.4.0 (2026-12-15)
 
