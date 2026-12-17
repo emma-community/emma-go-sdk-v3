@@ -1,0 +1,266 @@
+{
+ "autoResolvedAttributes": [
+  {
+   "attributeKey": "cpuType",
+   "displayName": "CPU Type",
+   "ephemeralId": "4cb66d17-9904-559e-a10a-3abbe48225da",
+   "isEditable": true,
+   "permittedValues": [
+    "SHARED",
+    "STANDARD",
+    "HPC"
+   ],
+   "resolvedBy": "DEFAULT",
+   "value": "STANDARD"
+  },
+  {
+   "attributeKey": "cpuType",
+   "displayName": "CPU Type",
+   "ephemeralId": "613b616d-cadf-5bd6-8aef-04c521ca311a",
+   "isEditable": true,
+   "permittedValues": [
+    "SHARED",
+    "STANDARD",
+    "HPC"
+   ],
+   "resolvedBy": "DEFAULT",
+   "value": "STANDARD"
+  },
+  {
+   "attributeKey": "spot",
+   "displayName": "Spot Virtual Machine",
+   "ephemeralId": "613b616d-cadf-5bd6-8aef-04c521ca311a",
+   "isEditable": true,
+   "permittedValues": [
+    "false"
+   ],
+   "resolvedBy": "NARROWING",
+   "value": false
+  },
+  {
+   "attributeKey": "cpuType",
+   "displayName": "CPU Type",
+   "ephemeralId": "4861c000-f22e-5976-8162-73b03b300f37",
+   "isEditable": true,
+   "permittedValues": [
+    "SHARED",
+    "STANDARD",
+    "HPC"
+   ],
+   "resolvedBy": "DEFAULT",
+   "value": "STANDARD"
+  },
+  {
+   "attributeKey": "spot",
+   "displayName": "Spot Virtual Machine",
+   "ephemeralId": "4861c000-f22e-5976-8162-73b03b300f37",
+   "isEditable": true,
+   "permittedValues": [
+    "false"
+   ],
+   "resolvedBy": "NARROWING",
+   "value": false
+  },
+  {
+   "attributeKey": "restoredFromSnapshot",
+   "displayName": "Restore selection",
+   "ephemeralId": "00000000-0000-4000-8000-000000000501",
+   "isEditable": false,
+   "permittedValues": [
+    "false"
+   ],
+   "resolvedBy": "EDGE_BINDING",
+   "value": false
+  },
+  {
+   "attributeKey": "restoreOsFamily",
+   "displayName": "Restored OS family",
+   "ephemeralId": "00000000-0000-4000-8000-000000000501",
+   "isEditable": false,
+   "permittedValues": [
+    ""
+   ],
+   "resolvedBy": "EDGE_BINDING",
+   "value": ""
+  },
+  {
+   "attributeKey": "providerAccountId",
+   "displayName": "Provider Account",
+   "ephemeralId": "4cb66d17-9904-559e-a10a-3abbe48225da",
+   "isEditable": true,
+   "permittedValues": [
+    "00000000-0000-4000-8000-000000000502"
+   ],
+   "resolvedBy": "DERIVED",
+   "value": "00000000-0000-4000-8000-000000000502"
+  },
+  {
+   "attributeKey": "providerAccountId",
+   "displayName": "Provider Account",
+   "ephemeralId": "613b616d-cadf-5bd6-8aef-04c521ca311a",
+   "isEditable": true,
+   "permittedValues": [
+    "00000000-0000-4000-8000-000000000503"
+   ],
+   "resolvedBy": "DERIVED",
+   "value": "00000000-0000-4000-8000-000000000503"
+  }
+ ],
+ "limitVerdict": {
+  "isWithinLimits": true
+ },
+ "moneyVerdict": {
+  "checkedLimits": [],
+  "isWithinLimits": null,
+  "reason": null,
+  "status": "DISABLED"
+ },
+ "openAttributes": [
+  {
+   "attributeKey": "dataCenterName",
+   "displayName": "Data Center Name",
+   "ephemeralId": "4cb66d17-9904-559e-a10a-3abbe48225da",
+   "isDisabled": false,
+   "isMandatory": true,
+   "isPriceDefining": true
+  },
+  {
+   "attributeKey": "providerComputeType",
+   "displayName": "Provider Compute Type",
+   "ephemeralId": "4cb66d17-9904-559e-a10a-3abbe48225da",
+   "isDisabled": false,
+   "isMandatory": true,
+   "isPriceDefining": true
+  },
+  {
+   "attributeKey": "dataCenterName",
+   "displayName": "Data Center Name",
+   "ephemeralId": "613b616d-cadf-5bd6-8aef-04c521ca311a",
+   "isDisabled": false,
+   "isMandatory": true,
+   "isPriceDefining": true
+  },
+  {
+   "attributeKey": "providerComputeType",
+   "displayName": "Provider Compute Type",
+   "ephemeralId": "613b616d-cadf-5bd6-8aef-04c521ca311a",
+   "isDisabled": false,
+   "isMandatory": true,
+   "isPriceDefining": true
+  },
+  {
+   "attributeKey": "dataCenterName",
+   "displayName": "Data Center Name",
+   "ephemeralId": "4861c000-f22e-5976-8162-73b03b300f37",
+   "isDisabled": false,
+   "isMandatory": true,
+   "isPriceDefining": true
+  },
+  {
+   "attributeKey": "providerComputeType",
+   "displayName": "Provider Compute Type",
+   "ephemeralId": "4861c000-f22e-5976-8162-73b03b300f37",
+   "isDisabled": false,
+   "isMandatory": true,
+   "isPriceDefining": true
+  },
+  {
+   "attributeKey": "providerAccountId",
+   "displayName": "Provider Account",
+   "ephemeralId": "4861c000-f22e-5976-8162-73b03b300f37",
+   "isDisabled": false,
+   "isMandatory": true,
+   "isPriceDefining": false,
+   "permittedValues": [
+    "00000000-0000-4000-8000-0000000a0001",
+    "00000000-0000-4000-8000-0000000a0002"
+   ]
+  }
+ ],
+ "products": [
+  {
+   "edges": [
+    {
+     "counterpartEphemeralId": "00000000-0000-4000-8000-000000000501",
+     "edgeId": "00000000-0000-4000-8000-000000000504",
+     "role": "CHILD",
+     "side": "FROM"
+    }
+   ],
+   "ephemeralId": "4cb66d17-9904-559e-a10a-3abbe48225da",
+   "isFromRequest": true,
+   "nodeVersionId": "00000000-0000-4000-8000-000000000505",
+   "productKey": "virtual-machine",
+   "productName": "Virtual Machine",
+   "quantity": 1,
+   "quantityRequired": 1,
+   "quantityToCreate": 1
+  },
+  {
+   "edges": [],
+   "ephemeralId": "613b616d-cadf-5bd6-8aef-04c521ca311a",
+   "isFromRequest": true,
+   "nodeVersionId": "00000000-0000-4000-8000-000000000505",
+   "productKey": "virtual-machine",
+   "productName": "Virtual Machine",
+   "quantity": 1,
+   "quantityRequired": 1,
+   "quantityToCreate": 1
+  },
+  {
+   "edges": [],
+   "ephemeralId": "4861c000-f22e-5976-8162-73b03b300f37",
+   "isFromRequest": true,
+   "nodeVersionId": "00000000-0000-4000-8000-000000000505",
+   "productKey": "virtual-machine",
+   "productName": "Virtual Machine",
+   "quantity": 1,
+   "quantityRequired": 1,
+   "quantityToCreate": 1
+  },
+  {
+   "edges": [
+    {
+     "counterpartEphemeralId": "4cb66d17-9904-559e-a10a-3abbe48225da",
+     "edgeId": "00000000-0000-4000-8000-000000000504",
+     "role": "PARENT",
+     "side": "TO"
+    }
+   ],
+   "ephemeralId": "00000000-0000-4000-8000-000000000501",
+   "isFromRequest": false,
+   "nodeVersionId": "00000000-0000-4000-8000-000000000506",
+   "productKey": "volume",
+   "productName": "Volume",
+   "quantity": 1,
+   "quantityRequired": 1,
+   "quantityToCreate": 1
+  }
+ ],
+ "resolvedByUserAttributes": [
+  {
+   "attributeKey": "connectorName",
+   "displayName": "Connector Name",
+   "ephemeralId": "4cb66d17-9904-559e-a10a-3abbe48225da",
+   "isEditable": true,
+   "resolvedBy": "USER",
+   "value": "aws"
+  },
+  {
+   "attributeKey": "connectorName",
+   "displayName": "Connector Name",
+   "ephemeralId": "613b616d-cadf-5bd6-8aef-04c521ca311a",
+   "isEditable": true,
+   "resolvedBy": "USER",
+   "value": "hetzner"
+  },
+  {
+   "attributeKey": "connectorName",
+   "displayName": "Connector Name",
+   "ephemeralId": "4861c000-f22e-5976-8162-73b03b300f37",
+   "isEditable": true,
+   "resolvedBy": "USER",
+   "value": "ovh"
+  }
+ ]
+}

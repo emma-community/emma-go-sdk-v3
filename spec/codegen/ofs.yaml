@@ -1,0 +1,14 @@
+# oapi-codegen v2.9 config for gen/ofs (client + types, no server code).
+package: ofs
+output: gen/ofs/ofs.gen.go
+generate:
+  models: true
+  client: true
+output-options:
+  # The specs describe money as an exact-decimal "number"; float64, not the
+  # default float32.
+  type-mapping:
+    number:
+      default:
+        type: float64
+  # The preset spec names a parameter and a schema both `Page`; suffix the

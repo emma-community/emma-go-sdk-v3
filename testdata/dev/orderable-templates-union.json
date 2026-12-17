@@ -1,0 +1,50 @@
+[
+ {
+  "architecture": "x86-64",
+  "driverProfile": "NONE",
+  "family": "Linux",
+  "locations": [
+   {
+    "code": "ap-southeast-4",
+    "providerCode": "AWS"
+   },
+   {
+    "code": "ca-west-1",
+    "providerCode": "AWS"
+   },
+   {
+    "code": "il-central-1",
+    "providerCode": "AWS"
+   }
+  ],
+  "name": "AlmaLinux 8",
+  "rootSizeGbMin": 30,
+  "templateId": 43,
+  "type": "AlmaLinux",
+  "version": "8"
+ },
+ {
+  "architecture": "x86-64",
+  "driverProfile": "NONE",
+  "family": "Linux",
+  "locations": [
+   {
+    "code": "us-east-1",
+    "providerCode": "AWS"
+   },
+   {
+    "code": "australiacentral",
+    "providerCode": "AZURE"
+   },
+   {
+    "code": "australiaeast",
+    "providerCode": "AZURE"
+   }
+  ],
+  "name": "AlmaLinux 9",
+  "rootSizeGbMin": 30,
+  "templateId": 44,
+  "type": "AlmaLinux",
+  "version": "9"
+ }
+]

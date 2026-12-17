@@ -1,0 +1,11 @@
+{
+ "headrooms": [],
+ "isAdvisory": true,
+ "isWithinLimits": true,
+ "moneyVerdict": {
+  "checkedLimits": [],
+  "isWithinLimits": null,
+  "reason": null,
+  "status": "DISABLED"
+ }
+}

@@ -1,0 +1,1438 @@
+# Code generated from the pinned preset service spec; DO NOT EDIT.
+
+openapi: 3.1.0
+info:
+  title: Order Preset Service API
+  version: "1.0.0"
+servers:
+  - url: https://api.emma.ms/external
+security:
+  - bearerAuth: []
+paths:
+  /v2/presets:
+    post:
+      operationId: createPreset
+      tags: [presets]
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/CreatePresetRequest"}
+      responses:
+        "201":
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Preset"}
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403":
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+        "409":
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+        "422": {$ref: "#/components/responses/UnprocessableDefinition"}
+        "502": {$ref: "#/components/responses/DependencyUnavailable"}
+    get:
+      operationId: listPresets
+      tags: [presets]
+      parameters:
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Size"
+        - $ref: "#/components/parameters/Sort"
+        - in: query
+          name: scopeId
+          required: false
+          schema:
+            type: array
+            maxItems: 20
+            items: {type: string, maxLength: 64}
+        - in: query
+          name: presetKey
+          required: false
+          schema: {type: string, maxLength: 64}
+        - in: query
+          name: presetType
+          required: false
+          schema:
+            type: array
+            maxItems: 20
+            items: {$ref: "#/components/schemas/PresetType"}
+        - in: query
+          name: lifecycleStatus
+          required: false
+          schema:
+            type: array
+            maxItems: 3
+            items: {$ref: "#/components/schemas/PresetLifecycleStatus"}
+        - in: query
+          name: __filter.tag
+          required: false
+          schema:
+            type: array
+            maxItems: 20
+            items: {type: string}
+        - in: query
+          name: __filter.tag.ne
+          required: false
+          schema:
+            type: array
+            maxItems: 20
+            items: {type: string}
+        - in: query
+          name: nodeVersionId
+          required: false
+          schema: {type: string, format: uuid}
+        - in: query
+          name: needsRevalidation
+          required: false
+          schema: {type: boolean}
+        - in: query
+          name: includePrice
+          required: false
+          schema: {type: boolean, default: false}
+      responses:
+        "200":
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/PresetPage"}
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "502": {$ref: "#/components/responses/DependencyUnavailable"}
+  /v2/presets/{presetId}:
+    parameters:
+      - $ref: "#/components/parameters/PresetId"
+    get:
+      operationId: getPreset
+      tags: [presets]
+      parameters:
+        - in: query
+          name: version
+          required: false
+          schema:
+            oneOf:
+              - type: integer
+                minimum: 1
+              - type: string
+                enum: [draft, published]
+        - in: query
+          name: includePrice
+          required: false
+          schema: {type: boolean, default: false}
+      responses:
+        "200":
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Preset"}
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "422": {$ref: "#/components/responses/NotImplemented"}
+        "502": {$ref: "#/components/responses/DependencyUnavailable"}
+    put:
+      operationId: replacePreset
+      tags: [presets]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/ReplacePresetRequest"}
+      responses:
+        "200":
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Preset"}
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409":
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+        "422": {$ref: "#/components/responses/UnprocessableDefinition"}
+        "502": {$ref: "#/components/responses/DependencyUnavailable"}
+    patch:
+      operationId: updatePresetIdentity
+      tags: [presets]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/UpdatePresetIdentityRequest"}
+      responses:
+        "200":
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Preset"}
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409": {$ref: "#/components/responses/PresetDeleted"}
+        "422":
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+        "502": {$ref: "#/components/responses/DependencyUnavailable"}
+    delete:
+      operationId: deletePreset
+      tags: [presets]
+      responses:
+        "204": {}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409":
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+        "502": {$ref: "#/components/responses/DependencyUnavailable"}
+  /v2/presets/{presetId}/actions:
+    parameters:
+      - $ref: "#/components/parameters/PresetId"
+    post:
+      operationId: performPresetAction
+      tags: [presets]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/PresetActionRequest"}
+      responses:
+        "200":
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Preset"}
+        "201":
+          headers:
+            Location:
+              schema: {type: string, format: uri}
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Preset"}
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409":
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+        "422": {$ref: "#/components/responses/UnprocessableDefinition"}
+        "502":
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+  /v2/presets/{presetId}/versions:
+    parameters:
+      - $ref: "#/components/parameters/PresetId"
+    get:
+      operationId: listPresetVersions
+      tags: [presets]
+      parameters:
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Size"
+        - in: query
+          name: status
+          required: false
+          schema:
+            type: array
+            maxItems: 3
+            items: {$ref: "#/components/schemas/PresetVersionStatus"}
+      responses:
+        "200":
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/PresetVersionPage"}
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "502": {$ref: "#/components/responses/DependencyUnavailable"}
+  /v2/presets/{presetId}/versions/{versionNo}:
+    parameters:
+      - $ref: "#/components/parameters/PresetId"
+      - in: path
+        name: versionNo
+        required: true
+        schema: {type: integer, minimum: 1}
+    get:
+      operationId: getPresetVersion
+      tags: [presets]
+      parameters:
+        - in: query
+          name: includePrice
+          required: false
+          schema: {type: boolean, default: false}
+      responses:
+        "200":
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/PresetVersionDetail"}
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404":
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+        "502": {$ref: "#/components/responses/DependencyUnavailable"}
+  /v2/presets/{presetId}/applications:
+    parameters:
+      - $ref: "#/components/parameters/PresetId"
+    post:
+      operationId: applyPreset
+      tags: [presets]
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppliedOrderConfigurationResponse"
+        "400":
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+        "404":
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+        "409":
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+        "422":
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+        "502":
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+    get:
+      operationId: listPresetApplications
+      tags: [presets]
+      parameters:
+        - in: query
+          name: versionNo
+          required: false
+          schema: {type: integer}
+        - in: query
+          name: page
+          required: false
+          schema: {type: integer, default: 0}
+        - in: query
+          name: size
+          required: false
+          schema: {type: integer, default: 20}
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PresetApplicationRecordPage"
+        "404":
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+        "409":
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+        "502": {$ref: "#/components/responses/DependencyUnavailable"}
+  /v2/presets/{presetId}/products/{ephemeralId}/attribute-offers/{attributeKey}:
+    parameters:
+      - $ref: "#/components/parameters/PresetId"
+      - $ref: "#/components/parameters/EphemeralId"
+      - in: path
+        name: attributeKey
+        required: true
+        schema: {type: string, maxLength: 150}
+    put:
+      operationId: putAttributeOffers
+      tags: [presets]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/AttributeOffersRequest"}
+      responses:
+        "200":
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Preset"}
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403":
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+        "404":
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+        "409":
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+        "422":
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+        "502":
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+    delete:
+      operationId: deleteAttributeOffers
+      tags: [presets]
+      parameters:
+        - in: query
+          name: confirmPurgeInstances
+          required: false
+          schema: {type: [boolean, "null"]}
+      responses:
+        "200":
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Preset"}
+        "204": {}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403":
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+        "404":
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+        "409":
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+        "422":
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+        "502":
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+  /v2/effective-offers:
+    get:
+      operationId: getEffectiveOffers
+      security:
+        - {}
+        - bearerAuth: []
+      tags: [presets]
+      parameters:
+        - in: query
+          name: nodeVersionId
+          required: false
+          schema: {type: string, format: uuid}
+        - in: query
+          name: attributeKey
+          required: false
+          schema: {type: string, maxLength: 150}
+        - in: query
+          name: scopeId
+          required: false
+          schema: {type: string, maxLength: 64}
+      responses:
+        "200":
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/EffectiveOffers"}
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "401":
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "502": {$ref: "#/components/responses/DependencyUnavailable"}
+  /v2/tag-retirements:
+    post:
+      operationId: createTagRetirement
+      tags: [tag-retirements]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/CreateTagRetirementRequest"}
+      responses:
+        "200":
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/TagRetirementResult"}
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403":
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+        "409":
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+        "422":
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+        "502":
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    serviceKey:
+      type: apiKey
+      in: header
+      name: X-Service-Key
+  parameters:
+    PresetId:
+      in: path
+      name: presetId
+      required: true
+      schema: {type: string, format: uuid}
+    EphemeralId:
+      in: path
+      name: ephemeralId
+      required: true
+      schema: {type: string, format: uuid}
+    Page:
+      in: query
+      name: page
+      required: false
+      schema: {type: integer, minimum: 0, default: 0}
+    Size:
+      in: query
+      name: size
+      required: false
+      schema: {type: integer, minimum: 1, maximum: 100, default: 20}
+    Sort:
+      in: query
+      name: sort
+      required: false
+      schema: {type: string}
+    IdempotencyKey:
+      in: header
+      name: Idempotency-Key
+      required: false
+      schema: {type: string, format: uuid}
+  responses:
+    BadRequest:
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Error"}
+    Unauthorized:
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Error"}
+    Forbidden:
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Error"}
+    NotFound:
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Error"}
+    PresetDeleted:
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Error"}
+    UnprocessableDefinition:
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Error"}
+    NotImplemented:
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Error"}
+    DependencyUnavailable:
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Error"}
+  schemas:
+    PresetType:
+      type: string
+      enum: [ORDER_TEMPLATE, WORKFLOW, TAG_DIRECTORY]
+    PresetProductRole:
+      type: string
+      enum: [ANCHOR, CONTRIBUTED]
+      default: CONTRIBUTED
+    PresetLifecycleStatus:
+      type: string
+      enum: [DRAFT, PUBLISHED, DELETED]
+    PresetVersionStatus:
+      type: string
+      enum: [DRAFT, PUBLISHED, DEPRECATED, DISCARDED]
+    PresetActionRequest:
+      type: object
+      required: [action]
+      unevaluatedProperties: false
+      properties:
+        action:
+          type: string
+          enum: [PUBLISH, DISCARD_DRAFT, COPY]
+    PresetTags:
+      type: object
+      propertyNames:
+        maxLength: 128
+      additionalProperties:
+        type: [string, "null"]
+        maxLength: 128
+    OfferedRoute:
+      type: string
+      enum: [BY_PROMPT, BY_ATTRIBUTES]
+    PresetOfferedRoutes:
+      type: array
+      uniqueItems: true
+      maxItems: 2
+      items: {$ref: "#/components/schemas/OfferedRoute"}
+    PresetSavedPrompt:
+      type: [string, "null"]
+      maxLength: 4096
+    PromptRouteNeedsPrompt:
+      if:
+        properties:
+          offeredRoutes: {contains: {const: BY_PROMPT}}
+        required: [offeredRoutes]
+      then:
+        required: [savedPrompt]
+        properties:
+          savedPrompt: {type: string, minLength: 1}
+      else:
+        properties:
+          savedPrompt: {not: {}}
+    UndeployableReason:
+      type: string
+      enum: [DELETED, NO_PUBLISHED_VERSION, CATALOG_DRIFT, NOT_ORDERABLE_AT_SCOPE]
+    PresetSource:
+      type: string
+      enum: [STATIC, SAVED_SELECTION]
+    LinkSide:
+      type: string
+      enum: [FROM, TO]
+    PresetProduct:
+      type: object
+      required: [ephemeralId, productId, productKey, scopeType, nodeVersionIds]
+      properties:
+        ephemeralId:
+          type: string
+          format: uuid
+        productId:
+          type: string
+          format: uuid
+        productKey:
+          type: string
+          maxLength: 64
+          pattern: ".*\\S.*"
+        role:
+          oneOf:
+            - $ref: "#/components/schemas/PresetProductRole"
+            - type: "null"
+        scopeType:
+          type: string
+          maxLength: 32
+          pattern: ".*\\S.*"
+        nodeVersionIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          minItems: 1
+          maxItems: 10
+        links:
+          type: array
+          default: []
+          maxItems: 20
+          items: {$ref: "#/components/schemas/PresetLink"}
+        displayOrder: {type: integer, default: 0}
+    PresetLink:
+      type: object
+      required: [counterpartEphemeralId, side]
+      unevaluatedProperties: false
+      properties:
+        counterpartEphemeralId:
+          type: string
+          format: uuid
+        side:
+          $ref: "#/components/schemas/LinkSide"
+    AttributeValueMode:
+      type: string
+      enum: [FIXED, OFFERED]
+      default: FIXED
+    AttributeValue:
+      type: object
+      required: [attributeKey, valueType]
+      properties:
+        attributeKey:
+          type: string
+          maxLength: 150
+          pattern: ".*\\S.*"
+        valueType:
+          type: string
+          maxLength: 50
+          pattern: ".*\\S.*"
+        mode: {$ref: "#/components/schemas/AttributeValueMode"}
+        options:
+          type: [array, "null"]
+          minItems: 1
+          maxItems: 200
+          items: {$ref: "#/components/schemas/AttributeOption"}
+        value: {}
+        secretRef:
+          type: [string, "null"]
+          maxLength: 512
+        required:
+          type: [boolean, "null"]
+          default: true
+      allOf:
+        - if:
+            properties: {mode: {const: OFFERED}}
+            required: [mode]
+          then:
+            required: [options]
+            properties:
+              options: {type: array}
+              value: {type: "null"}
+              secretRef: {type: "null"}
+        - if:
+            not:
+              properties: {mode: {const: OFFERED}}
+              required: [mode]
+          then:
+            properties:
+              options:
+                items:
+                  properties: {isSecret: {const: true}}
+                  required: [isSecret]
+            allOf:
+              - if:
+                  properties: {valueType: {const: secret}}
+                  required: [valueType]
+                then:
+                  properties: {options: {type: "null"}}
+                  not:
+                    required: [value, secretRef]
+                    properties:
+                      value: {not: {type: "null"}}
+                      secretRef: {not: {type: "null"}}
+              - if:
+                  not:
+                    properties: {valueType: {const: secret}}
+                    required: [valueType]
+                then:
+                  properties:
+                    secretRef: {type: "null"}
+                    required: {type: "null"}
+                  if:
+                    not:
+                      required: [options]
+                      properties:
+                        options:
+                          type: array
+                          minItems: 1
+                          items:
+                            properties: {isSecret: {const: true}}
+                            required: [isSecret]
+                  then:
+                    required: [value]
+    AttributeSet:
+      type: object
+      required: [ephemeralId, source, values]
+      properties:
+        ephemeralId:
+          type: string
+          format: uuid
+        source: {$ref: "#/components/schemas/PresetSource"}
+        values:
+          type: array
+          items: {$ref: "#/components/schemas/AttributeValue"}
+    PresetGuard:
+      type: object
+      required: [guardKey, guardType, expression, failureReason]
+      properties:
+        guardKey: {type: string, maxLength: 64, pattern: ".*\\S.*"}
+        guardType:
+          type: string
+          maxLength: 32
+          pattern: ".*\\S.*"
+        expression:
+          type: string
+          maxLength: 2000
+          pattern: ".*\\S.*"
+        failureReason:
+          type: string
+          maxLength: 256
+          pattern: ".*\\S.*"
+        externalValidator:
+          type: [string, "null"]
+          maxLength: 128
+    PresetDefinition:
+      type: object
+      required: [products]
+      properties:
+        products:
+          type: array
+          minItems: 1
+          items: {$ref: "#/components/schemas/PresetProduct"}
+        attributeSets:
+          type: [array, "null"]
+          default: []
+          items: {$ref: "#/components/schemas/AttributeSet"}
+        guards:
+          type: [array, "null"]
+          default: []
+          maxItems: 50
+          items: {$ref: "#/components/schemas/PresetGuard"}
+    ScopeLevel:
+      type: string
+      enum: [PLATFORM, COMPANY, PROJECT_GROUP, PROJECT, USER]
+    PresetName:
+      type: string
+      minLength: 1
+      maxLength: 128
+      pattern: ".*\\S.*"
+    PresetDescription:
+      type: [string, "null"]
+      maxLength: 1024
+    CreatePresetRequest:
+      type: object
+      required: [presetKey, presetType, name, definition]
+      properties:
+        parentPresetId:
+          type: string
+          format: uuid
+        presetKey:
+          type: string
+          maxLength: 64
+          pattern: "^[a-z0-9][a-z0-9-]*$"
+        scopeId:
+          type: string
+          maxLength: 64
+        scopeLevel: {$ref: "#/components/schemas/ScopeLevel"}
+        presetType:
+          allOf:
+            - $ref: "#/components/schemas/PresetType"
+        name: {$ref: "#/components/schemas/PresetName"}
+        description: {$ref: "#/components/schemas/PresetDescription"}
+        definition: {$ref: "#/components/schemas/PresetDefinition"}
+        tags: {$ref: "#/components/schemas/PresetTags"}
+        offeredRoutes:
+          allOf:
+            - $ref: "#/components/schemas/PresetOfferedRoutes"
+        savedPrompt:
+          allOf:
+            - $ref: "#/components/schemas/PresetSavedPrompt"
+      unevaluatedProperties: false
+      allOf:
+        - $ref: "#/components/schemas/PromptRouteNeedsPrompt"
+      oneOf:
+        - title: Platform default — the level names the tier, so it carries no scopeId
+          required: [scopeLevel]
+          properties:
+            scopeLevel: {const: PLATFORM}
+            scopeId: {not: {}}
+            parentPresetId: {not: {}}
+        - title: Placed in the customer hierarchy — a scope and the level it sits at
+          required: [scopeId, scopeLevel]
+          properties:
+            scopeLevel: {not: {const: PLATFORM}}
+            parentPresetId: {not: {}}
+        - title: Component of another preset — inherits its parent's placement
+          required: [parentPresetId]
+          properties:
+            scopeId: {not: {}}
+            scopeLevel: {not: {}}
+    UpdatePresetIdentityRequest:
+      type: object
+      minProperties: 1
+      unevaluatedProperties: false
+      properties:
+        name: {$ref: "#/components/schemas/PresetName"}
+        description: {$ref: "#/components/schemas/PresetDescription"}
+        tags: {$ref: "#/components/schemas/PresetTags"}
+    ReplacePresetRequest:
+      type: object
+      required: [name, definition, expectedVersionNo]
+      properties:
+        name: {$ref: "#/components/schemas/PresetName"}
+        description: {$ref: "#/components/schemas/PresetDescription"}
+        definition: {$ref: "#/components/schemas/PresetDefinition"}
+        tags: {$ref: "#/components/schemas/PresetTags"}
+        offeredRoutes:
+          allOf:
+            - $ref: "#/components/schemas/PresetOfferedRoutes"
+        savedPrompt:
+          allOf:
+            - $ref: "#/components/schemas/PresetSavedPrompt"
+        expectedVersionNo:
+          type: integer
+          minimum: 1
+        expectedRevision:
+          type: [integer, "null"]
+          minimum: 1
+      unevaluatedProperties: false
+      allOf:
+        - $ref: "#/components/schemas/PromptRouteNeedsPrompt"
+    Preset:
+      type: object
+      required: [presetId, presetKey, presetType, name, tags, isDeployable, versionNo, versionStatus, definition, needsRevalidation, secretsChanged, createdBy, createdAt, updatedBy, updatedAt]
+      properties:
+        presetId: {type: string, format: uuid}
+        presetKey: {type: string}
+        parentPresetId:
+          type: [string, "null"]
+          format: uuid
+        scopeId:
+          type: [string, "null"]
+        scopeLevel:
+          oneOf:
+            - $ref: "#/components/schemas/ScopeLevel"
+            - type: "null"
+        presetType: {$ref: "#/components/schemas/PresetType"}
+        name: {$ref: "#/components/schemas/PresetName"}
+        description: {$ref: "#/components/schemas/PresetDescription"}
+        tags: {$ref: "#/components/schemas/PresetTags"}
+        offeredRoutes:
+          allOf:
+            - $ref: "#/components/schemas/PresetOfferedRoutes"
+        savedPrompt:
+          allOf:
+            - $ref: "#/components/schemas/PresetSavedPrompt"
+        isDeployable:
+          type: boolean
+        undeployableReason:
+          oneOf:
+            - $ref: "#/components/schemas/UndeployableReason"
+            - type: "null"
+        publishedVersionNo:
+          type: [integer, "null"]
+        draftVersionNo:
+          type: [integer, "null"]
+        draftRevision:
+          type: [integer, "null"]
+        versionId:
+          type: string
+          format: uuid
+        versionNo: {type: integer}
+        versionStatus: {$ref: "#/components/schemas/PresetVersionStatus"}
+        clonedFromVersionNo:
+          type: [integer, "null"]
+        definition: {$ref: "#/components/schemas/PresetDefinition"}
+        needsRevalidation:
+          type: boolean
+        secretsChanged:
+          type: boolean
+        catalogValidatedAt:
+          type: [string, "null"]
+          format: date-time
+        price:
+          oneOf:
+            - $ref: "#/components/schemas/CostDelta"
+            - type: "null"
+          readOnly: true
+        createdBy: {type: string}
+        createdAt: {type: string, format: date-time}
+        updatedBy: {type: string}
+        updatedAt: {type: string, format: date-time}
+        publishedBy: {type: [string, "null"]}
+        publishedAt: {type: [string, "null"], format: date-time}
+        deprecatedAt:
+          type: [string, "null"]
+          format: date-time
+        deletedBy: {type: [string, "null"], not the version: ''}
+        deletedAt: {type: [string, "null"], format: date-time}
+        cleanupOrderIds:
+          type: [array, "null"]
+          items: {type: string, format: uuid}
+          readOnly: true
+    PresetVersionSummary:
+      type: object
+      required: [versionId, versionNo, status, name, tags, needsRevalidation, secretsChanged, createdBy, createdAt, updatedBy, updatedAt]
+      properties:
+        versionId: {type: string, format: uuid}
+        versionNo: {type: integer}
+        status: {$ref: "#/components/schemas/PresetVersionStatus"}
+        name:
+          type: string
+          maxLength: 128
+        description:
+          type: [string, "null"]
+          maxLength: 1024
+        tags:
+          type: object
+          additionalProperties: true
+        clonedFromVersionNo:
+          type: [integer, "null"]
+        needsRevalidation: {type: boolean}
+        secretsChanged:
+          type: boolean
+        catalogValidatedAt: {type: [string, "null"], format: date-time}
+        createdBy: {type: string}
+        createdAt: {type: string, format: date-time}
+        updatedBy: {type: string}
+        updatedAt: {type: string, format: date-time}
+        publishedBy: {type: [string, "null"]}
+        publishedAt: {type: [string, "null"], format: date-time}
+        deprecatedAt: {type: [string, "null"], format: date-time}
+    PresetVersionDetail:
+      allOf:
+        - $ref: "#/components/schemas/PresetVersionSummary"
+        - type: object
+          required: [presetId, definition]
+          properties:
+            presetId: {type: string, format: uuid}
+            definition: {$ref: "#/components/schemas/PresetDefinition"}
+            price:
+              oneOf:
+                - $ref: "#/components/schemas/CostDelta"
+                - type: "null"
+              readOnly: true
+    CostDelta:
+      type: object
+      required: [currency, confidence]
+      properties:
+        currency:
+          type: string
+        exchangeRate:
+          type: number
+        rateTimestamp:
+          type: string
+          format: date-time
+        currentMonthlyAmount: {type: number}
+        proposedMonthlyAmount: {type: number}
+        deltaMonthlyAmount: {type: number}
+        oneOffAmount: {type: number}
+        confidence:
+          type: string
+          enum: [EXACT, ESTIMATED]
+    SortInfo:
+      type: object
+      properties:
+        empty: {type: boolean}
+        sorted: {type: boolean}
+        unsorted: {type: boolean}
+    PageableInfo:
+      type: object
+      properties:
+        offset: {type: integer}
+        pageSize: {type: integer}
+        pageNumber: {type: integer}
+        paged: {type: boolean}
+        unpaged: {type: boolean}
+        sort: {$ref: "#/components/schemas/SortInfo"}
+    Page:
+      type: object
+      required: [totalPages, totalElements, size, number, first, last, empty, numberOfElements]
+      properties:
+        totalPages: {type: integer}
+        totalElements: {type: integer}
+        size: {type: integer}
+        number: {type: integer}
+        first: {type: boolean}
+        last: {type: boolean}
+        empty: {type: boolean}
+        numberOfElements: {type: integer}
+        sort: {$ref: "#/components/schemas/SortInfo"}
+        pageable: {$ref: "#/components/schemas/PageableInfo"}
+    PresetPage:
+      allOf:
+        - $ref: "#/components/schemas/Page"
+        - type: object
+          required: [content]
+          properties:
+            content:
+              type: array
+              items: {$ref: "#/components/schemas/Preset"}
+    PresetVersionPage:
+      allOf:
+        - $ref: "#/components/schemas/Page"
+        - type: object
+          required: [content]
+          properties:
+            content:
+              type: array
+              items: {$ref: "#/components/schemas/PresetVersionSummary"}
+    CreateTagRetirementRequest:
+      type: object
+      required: [scopeId, scopeLevel, attributeKey]
+      unevaluatedProperties: false
+      properties:
+        scopeId:
+          type: string
+          maxLength: 64
+          pattern: ".*\\S.*"
+        scopeLevel:
+          allOf:
+            - $ref: "#/components/schemas/ScopeLevel"
+        attributeKey:
+          type: string
+          maxLength: 150
+          pattern: ".*\\S.*"
+        valuePath:
+          type: [string, "null"]
+          maxLength: 128
+        values:
+          type: array
+          maxItems: 100
+          uniqueItems: true
+          items: {}
+        confirmPurgeInstances:
+          type: [boolean, "null"]
+        replacementValue:
+          type: [string, "null"]
+          maxLength: 128
+    TagRetirementResult:
+      type: object
+      required: [scopeId, attributeKey, offersWithdrawn, cleanupOrderIds, deletedPresetIds]
+      properties:
+        scopeId: {type: string}
+        attributeKey: {type: string}
+        valuePath: {type: [string, "null"]}
+        values:
+          type: [array, "null"]
+          items: {}
+        offersWithdrawn:
+          type: integer
+        cleanupOrderIds:
+          type: array
+          items: {type: string, format: uuid}
+        deletedPresetIds:
+          type: array
+          items: {type: string, format: uuid}
+    AttributeOption:
+      type: object
+      properties:
+        valuePath:
+          type: [string, "null"]
+          maxLength: 150
+        value: {}
+        isSecret:
+          type: [boolean, "null"]
+          default: false
+        secretRef:
+          type: [string, "null"]
+          maxLength: 512
+        secretRefVersion:
+          type: [string, "null"]
+          maxLength: 64
+        required:
+          type: [boolean, "null"]
+          default: true
+        valueId:
+          type: [string, "null"]
+          format: uuid
+      allOf:
+        - if:
+            properties: {isSecret: {const: true}}
+            required: [isSecret]
+          then:
+            required: [valuePath]
+            properties: {valuePath: {type: string}}
+            oneOf:
+              - required: [value]
+                properties:
+                  value: {not: {type: "null"}}
+                  secretRef: {type: "null"}
+              - required: [secretRef]
+                properties:
+                  secretRef: {type: string}
+                  value: {type: "null"}
+              - properties:
+                  value: {type: "null"}
+                  secretRef: {type: "null"}
+          else:
+            properties:
+              secretRef: {type: "null"}
+              secretRefVersion: {type: "null"}
+              required: {type: "null"}
+    AttributeOffersRequest:
+      type: object
+      required: [options]
+      unevaluatedProperties: false
+      properties:
+        valueType:
+          type: string
+          maxLength: 50
+        options:
+          type: array
+          minItems: 1
+          maxItems: 200
+          items: {$ref: "#/components/schemas/AttributeOption"}
+        confirmPurgeInstances:
+          type: [boolean, "null"]
+    EffectiveOffers:
+      type: object
+      required: [offers]
+      properties:
+        nodeVersionId:
+          type: [string, "null"]
+          format: uuid
+        scopeId:
+          type: string
+        offers:
+          type: array
+          items:
+            type: object
+            required: [attributeKey, options]
+            properties:
+              attributeKey: {type: string, maxLength: 150}
+              valueType: {type: string, maxLength: 50}
+              options:
+                type: array
+                items: {$ref: "#/components/schemas/AttributeOption"}
+    ErrorDetails:
+      type: object
+      required: [reason]
+      properties:
+        reason:
+          type: string
+          enum:
+            - ERR_VALIDATION_FAILED
+            - ERR_COMPLEX_FILTER_UNSUPPORTED
+            - ERR_PARAMETER_LIMIT_EXCEEDED
+            - ERR_TOKEN_MISSING
+            - ERR_TOKEN_INVALID
+            - ERR_SCOPE_FORBIDDEN
+            - ERR_ACTION_FORBIDDEN
+            - ERR_PRESET_NOT_FOUND
+            - ERR_PRESET_KEY_EXISTS
+            - ERR_PRESET_DELETED
+            - ERR_PRESET_VERSION_NOT_FOUND
+            - ERR_ROUTE_NOT_FOUND
+            - ERR_PRESET_VERSION_CONFLICT
+            - ERR_IDEMPOTENCY_KEY_CONFLICT
+            - ERR_EPHEMERAL_ID_IN_USE
+            - ERR_PRESET_NOT_PUBLISHED
+            - ERR_ACTION_NOT_APPLICABLE
+            - ERR_TAG_KEY_HELD_BY_OTHER_PRESET
+            - ERR_TAG_CHANGE_IN_PROGRESS
+            - ERR_SCOPE_UNKNOWN
+            - ERR_SCOPE_LEVEL_MISMATCH
+            - ERR_PRESET_PARENT_INVALID
+            - ERR_OFFER_PATH_INVALID
+            - ERR_SECRET_NOT_OFFERABLE
+            - ERR_SECRET_FIELD_NOT_OFFERABLE
+            - ERR_EPHEMERAL_ID_UNKNOWN
+            - ERR_EPHEMERAL_ID_DUPLICATE
+            - ERR_PRODUCT_KEY_MISMATCH
+            - ERR_PRESET_COMPONENT_NOT_APPLICABLE
+            - ERR_PLATFORM_PRESET_TAGS_NOT_ALLOWED
+            - ERR_PRESET_DRAFT_OPEN
+            - ERR_PRESET_COMPONENT_NOT_PUBLISHABLE
+            - ERR_NODE_VERSION_UNKNOWN
+            - ERR_NODE_VERSION_NOT_PUBLISHED
+            - ERR_PRESET_VALUE_OUT_OF_DOMAIN
+            - ERR_PRESET_ATTRIBUTE_UNKNOWN
+            - ERR_PRESET_ATTRIBUTE_DERIVED
+            - ERR_SECRET_REF_NOT_OWNED
+            - ERR_SECRET_REF_MISSING
+            - ERR_SECRET_FIELD_REF_MISSING
+            - ERR_PRESET_TYPE_SHAPE_INVALID
+            - ERR_RELATIONSHIP_NOT_SATISFIABLE
+            - ERR_GUARD_EXPRESSION_INVALID
+            - ERR_GUARD_FAILED
+            - ERR_CATALOG_VALIDATION_FAILED
+            - ERR_TAG_NOT_OFFERED
+            - ERR_TAG_IN_USE_ON_INSTANCES
+            - ERR_TAG_SCAN_SCOPE_REQUIRED
+            - ERR_SCOPE_NOT_COMPANY
+            - ERR_TAG_DIRECTORY_LABELS_NOT_ALLOWED
+            - ERR_TAG_DIRECTORY_MULTIPLE_KEYS
+            - ERR_ATTRIBUTE_OFFERS_NOT_APPLICABLE
+            - ERR_NOT_IMPLEMENTED
+            - ERR_CATALOG_UNAVAILABLE
+            - ERR_PAM_UNAVAILABLE
+            - ERR_SECRET_STORE_UNAVAILABLE
+            - ERR_INVENTORY_UNAVAILABLE
+            - ERR_TAG_ORDERS_NOT_CREATED
+            - ERR_INTERNAL
+        fields:
+          type: [array, "null"]
+          items:
+            type: object
+            properties:
+              field: {type: string}
+              problem: {type: string}
+        attributeKeys:
+          type: [array, "null"]
+          items: {type: string}
+        ephemeralIds:
+          type: [array, "null"]
+          items: {type: string, format: uuid}
+        tagKeys:
+          type: [array, "null"]
+          items: {type: string}
+        guardKey: {type: [string, "null"]}
+        draftVersionNo:
+          type: integer
+        rule:
+          type: [string, "null"]
+        catalogErrors:
+          type: [array, "null"]
+          items: {type: string}
+        affectedInstanceCount:
+          type: [integer, "null"]
+        affectedInstances:
+          type: [array, "null"]
+          items:
+            type: object
+            required: [productInstanceId, tags]
+            properties:
+              productInstanceId: {type: string, format: uuid}
+              tags:
+                type: array
+                items:
+                  type: object
+                  required: [key]
+                  properties:
+                    key: {type: string}
+                    value:
+                      type: [string, "null"]
+        createdOrderIds:
+          type: [array, "null"]
+          items: {type: string, format: uuid}
+    Error:
+      type: object
+      required: [code, message, details]
+      properties:
+        code:
+          type: string
+          enum:
+            - BAD_REQUEST
+            - UNAUTHORIZED
+            - FORBIDDEN
+            - NOT_FOUND
+            - CONFLICT
+            - UNPROCESSABLE_CONTENT
+            - DEPENDENCY_UNAVAILABLE
+            - INTERNAL_ERROR
+        message:
+          type: string
+        details: {$ref: "#/components/schemas/ErrorDetails"}
+        traceId:
+          type: string
+    AppliedOrderConfigurationResponse:
+      type: object
+      required: [presetId, presetVersionId, versionNo, presetType, anchor, products, applicationId]
+      properties:
+        presetId:
+          type: string
+          format: uuid
+        presetVersionId:
+          type: string
+          format: uuid
+        versionNo:
+          type: integer
+        presetType:
+          $ref: "#/components/schemas/PresetType"
+        anchor:
+          oneOf:
+            - $ref: "#/components/schemas/AppliedAnchor"
+            - type: "null"
+        products:
+          type: array
+          items:
+            $ref: "#/components/schemas/AppliedProduct"
+        applicationId:
+          type: string
+          format: uuid
+    AppliedAnchor:
+      type: object
+      required: [ephemeralId, productKey, attributes]
+      properties:
+        ephemeralId:
+          type: string
+          format: uuid
+        productKey:
+          type: string
+        attributes:
+          type: array
+          items:
+            $ref: "#/components/schemas/AppliedAttribute"
+    AppliedProduct:
+      type: object
+      required: [ephemeralId, productKey, attributes, links]
+      properties:
+        ephemeralId:
+          type: string
+          format: uuid
+        productKey:
+          type: string
+        attributes:
+          type: array
+          items:
+            $ref: "#/components/schemas/AppliedAttribute"
+        links:
+          type: array
+          items:
+            $ref: "#/components/schemas/AppliedLink"
+    AppliedAttribute:
+      type: object
+      required: [attributeKey, value]
+      properties:
+        attributeKey:
+          type: string
+        value: {}
+    AppliedLink:
+      type: object
+      required: [counterpartEphemeralId, side]
+      properties:
+        counterpartEphemeralId:
+          type: string
+          format: uuid
+        side:
+          $ref: "#/components/schemas/LinkSide"
+    PresetApplicationRecordPage:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: "#/components/schemas/PresetApplicationRecord"
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+    PresetApplicationRecord:
+      type: object
+      required: [applicationId, presetId, presetVersionId, appliedVersionNo, companyId, subjectRef, actorType, appliedAt]
+      properties:
+        applicationId:
+          type: string
+          format: uuid
+        presetId:
+          type: string
+          format: uuid
+        presetVersionId:
+          type: string
+          format: uuid
+        appliedVersionNo:
+          type: integer
+        companyId:
+          type: string
+        scopeId:
+          type: [string, "null"]
+        subjectRef:
+          type: string
+        actorType:
+          type: string
+          enum: [CUSTOMER, PORTAL, S2S]
+        requestId:
+          type: [string, "null"]
+          format: uuid
+        appliedAt:
+          type: string
+          format: date-time

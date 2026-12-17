@@ -1,0 +1,32 @@
+{
+ "providers": [
+  {
+   "providerCode": "AWS",
+   "connectorNames": [
+    "aws"
+   ],
+   "accountRequired": true
+  },
+  {
+   "providerCode": "HETZNER",
+   "connectorNames": [
+    "hetzner"
+   ],
+   "accountRequired": true
+  },
+  {
+   "providerCode": "OVH",
+   "connectorNames": [
+    "ovh"
+   ],
+   "accountRequired": true
+  },
+  {
+   "providerCode": "MEGAPORT",
+   "connectorNames": [
+    "megaport"
+   ],
+   "accountRequired": false
+  }
+ ]
+}

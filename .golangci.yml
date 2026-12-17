@@ -1,0 +1,47 @@
+version: "2"
+
+linters:
+  default: standard
+  enable:
+    - bodyclose
+    - errorlint
+    - gocritic
+    - gosec
+    - misspell
+    - nilerr
+    - noctx
+    - revive
+    - unconvert
+  exclusions:
+    paths:
+      - gen/
+    # gosec is the SAST gate. Every exclusion below is a reviewed false
+    # positive or an accepted tooling risk.
+    rules:
+      # Test code: fixture reads, git subprocesses with test-built arguments,
+      # fixture file modes and fake credentials; none runs in a shipped binary.
+      - path: _test\.go
+        linters: [gosec]
+      # client.go: EnvClientSecret is the NAME of an environment variable
+      # ("EMMA_CLIENT_SECRET"), not a secret value.
+      - path: ^client\.go$
+        linters: [gosec]
+        text: G101
+      # orders.go: page/size are caller-supplied page numbers narrowed to the
+      # int32 of the generated API; a value above 2^31 is a caller bug the API
+      # rejects, not a memory-safety issue.
+      - path: ^orders\.go$
+        linters: [gosec]
+        text: G115
+      # plans.go: math/rand jitter for a retry delay; not security relevant.
+      - path: ^plans\.go$
+        linters: [gosec]
+        text: G404
+
+formatters:
+  enable:
+    - gofmt
+    - goimports
+  exclusions:
+    paths:
+      - gen/

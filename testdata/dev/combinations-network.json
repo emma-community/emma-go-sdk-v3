@@ -1,0 +1,30 @@
+{
+ "content": [],
+ "empty": true,
+ "first": true,
+ "last": true,
+ "number": 0,
+ "numberOfElements": 0,
+ "pageable": {
+  "offset": 0,
+  "pageNumber": 0,
+  "pageSize": 5,
+  "paged": true,
+  "unpaged": false
+ },
+ "resolvedProducts": [
+  {
+   "ephemeralId": "00000000-0000-4000-8000-000000000027",
+   "nodeVersionId": "00000000-0000-4000-8000-000000000026",
+   "productKey": "network"
+  }
+ ],
+ "size": 5,
+ "sort": {
+  "empty": false,
+  "sorted": true,
+  "unsorted": false
+ },
+ "totalElements": 0,
+ "totalPages": 0
+}

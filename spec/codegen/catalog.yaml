@@ -1,0 +1,13 @@
+# oapi-codegen v2.9 config for gen/catalog (client + types, no server code).
+package: catalog
+output: gen/catalog/catalog.gen.go
+generate:
+  models: true
+  client: true
+output-options:
+  # The specs describe money as an exact-decimal "number"; float64, not the
+  # default float32.
+  type-mapping:
+    number:
+      default:
+        type: float64

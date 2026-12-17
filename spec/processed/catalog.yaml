@@ -1,0 +1,285 @@
+# Code generated from the pinned catalog service spec; DO NOT EDIT.
+
+components:
+  schemas:
+    ErrorResponse:
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+      title: ErrorResponse
+      type: object
+    OrderableLocationResponse:
+      properties:
+        code:
+          type: string
+        dictionaryId:
+          format: uuid
+          type: string
+        id:
+          format: uuid
+          type: string
+        name:
+          type: string
+        place:
+          $ref: '#/components/schemas/OrderableLocationResponse.Place'
+        providerCode:
+          type: string
+        region:
+          type:
+            - string
+            - 'null'
+      required:
+        - code
+        - dictionaryId
+        - id
+        - name
+        - place
+        - providerCode
+      title: OrderableLocationResponse
+      type: object
+    OrderableLocationResponse.Place:
+      properties:
+        code:
+          type: string
+        continent:
+          type:
+            - string
+            - 'null'
+        country:
+          type:
+            - string
+            - 'null'
+        countryCode:
+          type:
+            - string
+            - 'null'
+        latitude:
+          format: double
+          type:
+            - number
+            - 'null'
+        longitude:
+          format: double
+          type:
+            - number
+            - 'null'
+        name:
+          type: string
+      required:
+        - code
+        - name
+      title: Place
+      type: object
+    OrderableTemplateResponse:
+      properties:
+        architecture:
+          type:
+            - string
+            - 'null'
+        driverProfile:
+          type: string
+        family:
+          enum:
+            - Linux
+            - Windows
+          type: string
+        locations:
+          items:
+            $ref: '#/components/schemas/OrderableTemplateResponse.Location'
+          title: List
+          type:
+            - array
+            - 'null'
+        name:
+          type:
+            - string
+            - 'null'
+        rootSizeGbMin:
+          format: int32
+          type:
+            - integer
+            - 'null'
+        templateId:
+          format: int64
+          type: integer
+        type:
+          type:
+            - string
+            - 'null'
+        version:
+          type:
+            - string
+            - 'null'
+      required:
+        - driverProfile
+        - family
+        - templateId
+      title: OrderableTemplateResponse
+      type: object
+    OrderableTemplateResponse.Location:
+      properties:
+        code:
+          type: string
+        providerCode:
+          type: string
+      required:
+        - code
+        - providerCode
+      title: Location
+      type: object
+info:
+  title: OpenAPI definition
+  version: v0
+openapi: 3.1.0
+paths:
+  /v2/orderable-locations:
+    get:
+      operationId: listOrderableLocations
+      parameters:
+        - in: query
+          name: provider
+          required: false
+          schema:
+            type:
+              - string
+              - 'null'
+        - in: query
+          name: location
+          required: false
+          schema:
+            type:
+              - string
+              - 'null'
+        - in: query
+          name: nodeKey
+          required: false
+          schema:
+            type:
+              - string
+              - 'null'
+        - in: query
+          name: region
+          required: false
+          schema:
+            type:
+              - string
+              - 'null'
+        - in: query
+          name: level
+          required: false
+          schema:
+            type:
+              - string
+              - 'null'
+        - in: query
+          name: condition
+          schema:
+            items:
+              type: string
+            type: array
+      responses:
+        '200':
+          content:
+            'application/json':
+              schema:
+                items:
+                  $ref: '#/components/schemas/OrderableLocationResponse'
+                title: List
+                type: array
+        '400':
+          content:
+            'application/json':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          content:
+            'application/json':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      tags:
+        - Orderable Locations
+  /v2/orderable-templates:
+    get:
+      operationId: getAll_13
+      parameters:
+        - in: query
+          name: provider
+          required: false
+          schema:
+            type:
+              - string
+              - 'null'
+        - in: query
+          name: location
+          required: false
+          schema:
+            type:
+              - string
+              - 'null'
+        - in: query
+          name: providerAccountId
+          required: false
+          schema:
+            format: uuid
+            type:
+              - string
+              - 'null'
+        - in: query
+          name: driverProfile
+          required: false
+          schema:
+            type:
+              - string
+              - 'null'
+        - in: query
+          name: acceleratorManufacturer
+          required: false
+          schema:
+            type:
+              - string
+              - 'null'
+        - in: query
+          name: providers
+          required: false
+          schema:
+            items:
+              type: string
+            title: List
+            type:
+              - array
+              - 'null'
+        - in: query
+          name: locations
+          required: false
+          schema:
+            items:
+              type: string
+            title: List
+            type:
+              - array
+              - 'null'
+      responses:
+        '200':
+          content:
+            'application/json':
+              schema:
+                items:
+                  $ref: '#/components/schemas/OrderableTemplateResponse'
+                title: List
+                type: array
+        '400':
+          content:
+            'application/json':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          content:
+            'application/json':
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      tags:
+        - Orderable Templates
+servers:
+  - url: https://api.emma.ms/external

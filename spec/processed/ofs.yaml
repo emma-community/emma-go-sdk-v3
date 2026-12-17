@@ -1,0 +1,427 @@
+# Code generated from the pinned ofs service spec; DO NOT EDIT.
+
+openapi: 3.1.0
+info:
+  title: OpenAPI definition
+  version: v0
+servers:
+  - url: https://api.emma.ms/external
+paths:
+  /v2/companies/{companyId}/project-groups/{projectGroupId}/projects/{projectId}/orders:
+    get:
+      tags:
+        - order-list-controller
+      operationId: listOrdersInScope
+      parameters:
+        - name: companyId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: projectGroupId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: stage
+          in: query
+          required: false
+          schema:
+            type:
+              - array
+              - "null"
+            items:
+              type: string
+        - name: source
+          in: query
+          required: false
+          schema:
+            type:
+              - array
+              - "null"
+            items:
+              type: string
+        - name: createdBy
+          in: query
+          required: false
+          schema:
+            type:
+              - string
+              - "null"
+        - name: q
+          in: query
+          required: false
+          schema:
+            type:
+              - string
+              - "null"
+        - name: createdBefore
+          in: query
+          required: false
+          schema:
+            type:
+              - string
+              - "null"
+        - name: createdAfter
+          in: query
+          required: false
+          schema:
+            type:
+              - string
+              - "null"
+        - name: deploymentPlanId
+          in: query
+          required: false
+          schema:
+            type:
+              - string
+              - "null"
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+            default: 0
+        - name: size
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+            default: 20
+        - name: sort
+          in: query
+          required: false
+          schema:
+            type: string
+            default: createdAt,desc
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderSummaryPage'
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderSummaryPage'
+  /v2/companies/{companyId}/project-groups/{projectGroupId}/projects/{projectId}/orders/{orderId}:
+    get:
+      tags:
+        - order-controller
+      operationId: getOrderInScope
+      parameters:
+        - name: companyId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: projectGroupId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderStatusResponse'
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderStatusResponse'
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderStatusResponse'
+components:
+  schemas:
+    OrderStatusResponse.CreatedBy:
+      type: object
+      properties:
+        userUid:
+          type: string
+      required:
+        - userUid
+    OrderStatusResponse.PriceAtLaunch:
+      type: object
+      properties:
+        monthlyAmount:
+          type: number
+        currency:
+          type: string
+      required:
+        - currency
+        - monthlyAmount
+    OrderStatusResponse.ResourceCount:
+      type: object
+      properties:
+        productKey:
+          type: string
+        count:
+          type: integer
+          format: int32
+      required:
+        - count
+        - productKey
+    OrderStatusResponse.ScheduleOrigin:
+      type: object
+      properties:
+        scheduleId:
+          type: string
+          format: uuid
+        scheduleName:
+          type: string
+        schedulingActionId:
+          type: string
+          format: uuid
+        schedulingActionTargetId:
+          type: string
+          format: uuid
+        revision:
+          type: integer
+          format: int32
+        scheduledFor:
+          type: string
+          format: date-time
+      required:
+        - revision
+        - scheduleId
+        - scheduleName
+        - scheduledFor
+        - schedulingActionId
+        - schedulingActionTargetId
+    OrderSummary:
+      type: object
+      properties:
+        orderId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        status:
+          type: string
+        stage:
+          type: string
+        statusReason:
+          type: string
+        orderType:
+          type: string
+        source:
+          type: string
+        createdBy:
+          $ref: '#/components/schemas/OrderStatusResponse.CreatedBy'
+        deploymentPlanId:
+          type: string
+          format: uuid
+        priceAtLaunch:
+          $ref: '#/components/schemas/OrderStatusResponse.PriceAtLaunch'
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        finishedAt:
+          type: string
+          format: date-time
+        progress:
+          $ref: '#/components/schemas/OrderSummary.Progress'
+        scheduleOrigin:
+          $ref: '#/components/schemas/OrderStatusResponse.ScheduleOrigin'
+        resources:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderStatusResponse.ResourceCount'
+      required:
+        - createdBy
+        - orderId
+        - orderType
+        - resources
+        - stage
+        - status
+    OrderSummary.Progress:
+      type: object
+      properties:
+        done:
+          type: integer
+          format: int32
+        total:
+          type: integer
+          format: int32
+    OrderSummaryPage.PageInfo:
+      type: object
+      properties:
+        number:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+          format: int32
+    FailureDetailsResponse:
+      type: object
+      properties:
+        providerErrorCode:
+          type: string
+        terminationReason:
+          type: string
+    OrderStatusResponse:
+      type: object
+      properties:
+        orderId:
+          type: string
+          format: uuid
+        status:
+          type: string
+        statusReason:
+          type: string
+        failureDetails:
+          $ref: '#/components/schemas/FailureDetailsResponse'
+        orderType:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        origin:
+          type: string
+        originRef:
+          $ref: '#/components/schemas/OrderStatusResponse.OriginRef'
+        scheduleOrigin:
+          $ref: '#/components/schemas/OrderStatusResponse.ScheduleOrigin'
+        steps:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderStatusResponse.Step'
+        stoppedAtOrdinal:
+          type: integer
+          format: int32
+        stage:
+          type: string
+          enum:
+            - DEPLOYING
+            - DONE
+            - ATTENTION
+        createdBy:
+          $ref: '#/components/schemas/OrderStatusResponse.CreatedBy'
+        name:
+          type: string
+        source:
+          type: string
+          enum:
+            - PLAN
+            - INVENTORY
+            - SCHEDULE
+            - REMEDIATION
+            - API
+        deploymentPlanId:
+          type: string
+          format: uuid
+        priceAtLaunch:
+          $ref: '#/components/schemas/OrderStatusResponse.PriceAtLaunch'
+        finishedAt:
+          type: string
+          format: date-time
+        resources:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderStatusResponse.ResourceCount'
+        deleteTargetProductInstanceIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+      required:
+        - createdBy
+        - orderId
+        - orderType
+        - resources
+        - stage
+        - status
+    OrderStatusResponse.OriginRef:
+      type: object
+      properties:
+        driftId:
+          type: string
+          format: uuid
+        observationRunId:
+          type: string
+          format: uuid
+        sourceRef:
+          type: string
+    OrderStatusResponse.Step:
+      type: object
+      properties:
+        ordinal:
+          type: integer
+          format: int32
+        orderType:
+          type: string
+        status:
+          type: string
+      required:
+        - orderType
+        - ordinal
+        - status
+    OrderSummaryPage:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderSummary'
+        page:
+          $ref: '#/components/schemas/OrderSummaryPage.PageInfo'
+        counts:
+          $ref: '#/components/schemas/OrderSummaryPage.StageCounts'
+      required:
+        - content
+        - counts
+        - page
+    OrderSummaryPage.StageCounts:
+      type: object
+      properties:
+        deploying:
+          type: integer
+          format: int64
+        done:
+          type: integer
+          format: int64
+        attention:
+          type: integer
+          format: int64

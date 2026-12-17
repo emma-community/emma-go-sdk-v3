@@ -1,0 +1,17 @@
+# oapi-codegen v2.9 config for gen/broker (client + types, no server code).
+package: broker
+output: gen/broker/broker.gen.go
+generate:
+  models: true
+  client: true
+output-options:
+  # Names the inline request-line structs (see the overlay file).
+  overlay:
+    path: spec/codegen/broker.overlay.yaml
+  # The specs describe money as an exact-decimal "number"; float64, not the
+  # default float32.
+  type-mapping:
+    number:
+      default:
+        type: float64
+  # The preset spec names a parameter and a schema both `Page`; suffix the

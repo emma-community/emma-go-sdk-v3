@@ -1,0 +1,100 @@
+{
+ "autoResolvedAttributes": [
+  {
+   "attributeKey": "connectorVersion",
+   "displayName": "Connector Version",
+   "ephemeralId": "00000000-0000-4000-8000-000000000027",
+   "isEditable": true,
+   "resolvedBy": "DEFAULT",
+   "value": "1.0.0"
+  },
+  {
+   "attributeKey": "mtu",
+   "displayName": "MTU",
+   "ephemeralId": "00000000-0000-4000-8000-000000000027",
+   "isEditable": true,
+   "resolvedBy": "DEFAULT",
+   "value": 1500
+  },
+  {
+   "attributeKey": "connectionType",
+   "displayName": "Connection Type (deprecated)",
+   "ephemeralId": "00000000-0000-4000-8000-000000000027",
+   "isEditable": true,
+   "permittedValues": [
+    "DIRECT_CONNECT",
+    "INTERNET_CONNECT"
+   ],
+   "resolvedBy": "DEFAULT",
+   "value": "INTERNET_CONNECT"
+  }
+ ],
+ "limitVerdict": {
+  "isWithinLimits": true
+ },
+ "moneyVerdict": {
+  "checkedLimits": [],
+  "isWithinLimits": null,
+  "reason": null,
+  "status": "DISABLED"
+ },
+ "openAttributes": [
+  {
+   "attributeKey": "dataCenterName",
+   "displayName": "Data Center Name",
+   "ephemeralId": "00000000-0000-4000-8000-000000000027",
+   "isDisabled": false,
+   "isMandatory": false,
+   "isPriceDefining": false
+  },
+  {
+   "attributeKey": "description",
+   "displayName": "Description",
+   "ephemeralId": "00000000-0000-4000-8000-000000000027",
+   "isDisabled": false,
+   "isMandatory": false,
+   "isPriceDefining": false,
+   "maxLength": 255
+  },
+  {
+   "attributeKey": "tags",
+   "displayName": "Tags",
+   "ephemeralId": "00000000-0000-4000-8000-000000000027",
+   "isDisabled": false,
+   "isMandatory": false,
+   "isPriceDefining": false
+  },
+  {
+   "attributeKey": "connectorName",
+   "displayName": "Connector Name",
+   "ephemeralId": "00000000-0000-4000-8000-000000000027",
+   "isDisabled": false,
+   "isMandatory": false,
+   "isPriceDefining": false
+  }
+ ],
+ "products": [
+  {
+   "edges": [],
+   "ephemeralId": "00000000-0000-4000-8000-000000000027",
+   "isFromRequest": true,
+   "nodeVersionId": "00000000-0000-4000-8000-000000000026",
+   "productKey": "network",
+   "productName": "Network",
+   "quantity": 1,
+   "quantityRequired": 1,
+   "quantityToCreate": 1
+  }
+ ],
+ "resolvedByUserAttributes": [
+  {
+   "attributeKey": "name",
+   "displayName": "Name",
+   "ephemeralId": "00000000-0000-4000-8000-000000000027",
+   "isEditable": true,
+   "maxLength": 255,
+   "resolvedBy": "USER",
+   "value": "sdk-b4-live"
+  }
+ ]
+}

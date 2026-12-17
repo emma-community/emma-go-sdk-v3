@@ -1,0 +1,31 @@
+# OpenAPI Overlay applied by oapi-codegen before it generates gen/broker
+# (output-options.overlay in broker.yaml). It only names inline schemas, so a
+# caller can declare a request line without spelling an anonymous struct.
+overlay: 1.0.0
+info:
+  title: emma-go-sdk-v3 broker type names
+  version: 1.0.0
+actions:
+  # Broker v0.2.5 (#922) guards a quote line with
+  # `allOf: [if productInstanceId then links[].counterpartConfigurationId: not]`.
+  # With an allOf on the line, oapi-codegen ignores x-go-type-name and emits an
+  # anonymous struct, so PriceRequestProduct (emma.PriceLine) would vanish. The
+  # guard adds no field, so dropping it changes no generated type; the broker
+  # still enforces it.
+  - target: $.components.schemas.PriceRequest.properties.products.items.allOf
+    remove: true
+  - target: $.components.schemas.PriceRequest.properties.products.items
+    update:
+      x-go-type-name: PriceRequestProduct
+  - target: $.components.schemas.PrerequisiteResolutionRequest.properties.products.items
+    update:
+      x-go-type-name: PrerequisiteResolutionRequestProduct
+  - target: $.components.schemas.PriceRequest.properties.products.items.properties.parents.items
+    update:
+      x-go-type-name: PriceRequestParent
+  # The price request's `candidates` object grows with the broker (v0.2.1
+  # added perPlace and acceleratorTypes); a named type keeps later additions
+  # source-compatible and lets a caller declare it.
+  - target: $.components.schemas.PriceRequest.properties.candidates
+    update:
+      x-go-type-name: PriceRequestCandidates

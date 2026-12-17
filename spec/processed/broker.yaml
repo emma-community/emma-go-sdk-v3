@@ -1,0 +1,4696 @@
+# Code generated from the pinned broker service spec; DO NOT EDIT.
+
+openapi: 3.1.0
+info:
+  title: Order Broker Service — customer-facing API
+  version: 1.0.0
+servers:
+  - url: https://api.emma.ms/external
+security:
+  - bearerAuth: []
+paths:
+  /v2/money-limits/project/{projectGlobalId}:
+    parameters:
+      - name: projectGlobalId
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+    get:
+      operationId: getProjectMoneyLimits
+      responses:
+        '200':
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ProjectMoneyLimitsResponse'}
+        '400': {$ref: '#/components/responses/MoneyLimitRejected'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404':
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '503': {$ref: '#/components/responses/MoneyLimitDependencyUnavailable'}
+    put:
+      operationId: setProjectCustomMoneyLimit
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/CustomMoneyLimitRequest'}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/CustomMoneyLimitResponse'}
+        '200':
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/CustomMoneyLimitResponse'}
+        '400': {$ref: '#/components/responses/MoneyLimitRejected'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404':
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '409':
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '422': {$ref: '#/components/responses/MoneyLimitRejected'}
+        '503': {$ref: '#/components/responses/MoneyLimitDependencyUnavailable'}
+    delete:
+      operationId: deleteProjectCustomMoneyLimit
+      responses:
+        '204': {}
+        '400': {$ref: '#/components/responses/MoneyLimitRejected'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404':
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '422': {$ref: '#/components/responses/MoneyLimitRejected'}
+        '503': {$ref: '#/components/responses/MoneyLimitDependencyUnavailable'}
+  /v2/companies/{companyId}/project-groups/{projectGroupId}/projects/{projectId}/configuration-resolutions:
+    post:
+      operationId: createConfigurationResolution
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfigurationResolutionRequest'
+      parameters:
+        - {$ref: '#/components/parameters/CompanyId'}
+        - {$ref: '#/components/parameters/ProjectGroupId'}
+        - {$ref: '#/components/parameters/ProjectId'}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConfigurationResolution'
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConfigurationDriftError'
+        '500': {$ref: '#/components/responses/InternalServerError'}
+        '503': {$ref: '#/components/responses/DependencyUnavailable'}
+  /v2/companies/{companyId}/project-groups/{projectGroupId}/projects/{projectId}/attribute-resolutions:
+    post:
+      operationId: createAttributeResolution
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AttributeResolutionRequest'
+      parameters:
+        - {$ref: '#/components/parameters/CompanyId'}
+        - {$ref: '#/components/parameters/ProjectGroupId'}
+        - {$ref: '#/components/parameters/ProjectId'}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttributeResolution'
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConfigurationDriftError'
+        '500': {$ref: '#/components/responses/InternalServerError'}
+        '503': {$ref: '#/components/responses/DependencyUnavailable'}
+  /v2/companies/{companyId}/project-groups/{projectGroupId}/projects/{projectId}/attribute-combinations:
+    post:
+      operationId: createAttributeCombination
+      parameters:
+        - {$ref: '#/components/parameters/CompanyId'}
+        - {$ref: '#/components/parameters/ProjectGroupId'}
+        - {$ref: '#/components/parameters/ProjectId'}
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+        - {$ref: '#/components/parameters/CombinationSort'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AttributeCombinationRequest'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttributeCombinationPage'
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404':
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '500': {$ref: '#/components/responses/InternalServerError'}
+        '503': {$ref: '#/components/responses/DependencyUnavailable'}
+  /v2/companies/{companyId}/project-groups/{projectGroupId}/projects/{projectId}/prerequisite-resolutions:
+    post:
+      operationId: createPrerequisiteResolution
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PrerequisiteResolutionRequest'
+      parameters:
+        - {$ref: '#/components/parameters/CompanyId'}
+        - {$ref: '#/components/parameters/ProjectGroupId'}
+        - {$ref: '#/components/parameters/ProjectId'}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PrerequisiteResolution'
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConfigurationDriftError'
+        '500': {$ref: '#/components/responses/InternalServerError'}
+        '503': {$ref: '#/components/responses/DependencyUnavailable'}
+  /v2/companies/{companyId}/project-groups/{projectGroupId}/projects/{projectId}/product-instances:
+    get:
+      operationId: getProductInstances
+      parameters:
+        - {$ref: '#/components/parameters/CompanyId'}
+        - {$ref: '#/components/parameters/ProjectGroupId'}
+        - {$ref: '#/components/parameters/ProjectId'}
+        - {$ref: '#/components/parameters/InventoryStatus'}
+        - {$ref: '#/components/parameters/InventoryProductKey'}
+        - {$ref: '#/components/parameters/InventoryTags'}
+        - {$ref: '#/components/parameters/InventoryTagsNe'}
+        - {$ref: '#/components/parameters/Page'}
+        - {$ref: '#/components/parameters/Size'}
+        - {$ref: '#/components/parameters/Sort'}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductInstancePage'
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '500': {$ref: '#/components/responses/InternalServerError'}
+        '503': {$ref: '#/components/responses/DependencyUnavailable'}
+  /v2/companies/{companyId}/project-groups/{projectGroupId}/projects/{projectId}/product-instances/{productInstanceId}:
+    get:
+      operationId: getProductInstanceAtProject
+      parameters:
+        - {$ref: '#/components/parameters/CompanyId'}
+        - {$ref: '#/components/parameters/ProjectGroupId'}
+        - {$ref: '#/components/parameters/ProjectId'}
+        - {$ref: '#/components/parameters/ProductInstanceId'}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductInstanceEnvelope'
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404':
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '500': {$ref: '#/components/responses/InternalServerError'}
+        '503': {$ref: '#/components/responses/DependencyUnavailable'}
+    patch:
+      operationId: updateProductInstanceAtProject
+      parameters:
+        - {$ref: '#/components/parameters/CompanyId'}
+        - {$ref: '#/components/parameters/ProjectGroupId'}
+        - {$ref: '#/components/parameters/ProjectId'}
+        - {$ref: '#/components/parameters/ProductInstanceId'}
+        - name: Idempotency-Key
+          in: header
+          required: false
+          schema: {type: string, format: uuid}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductInstancePatch'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductInstanceEnvelope'
+        '202':
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Order'}
+        '400':
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403':
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '404':
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '409':
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '422':
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/Error'
+                  - $ref: '#/components/schemas/StoredOrderRefusedError'
+        '500': {$ref: '#/components/responses/OrderInternalServerError'}
+        '503': {$ref: '#/components/responses/DependencyUnavailable'}
+  /v2/companies/{companyId}/project-groups/{projectGroupId}/projects/{projectId}/product-instances/search:
+    post:
+      operationId: searchProductInstances
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductInstanceSearchRequest'
+      parameters:
+        - {$ref: '#/components/parameters/CompanyId'}
+        - {$ref: '#/components/parameters/ProjectGroupId'}
+        - {$ref: '#/components/parameters/ProjectId'}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductInstancePage'
+        '400':
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '500': {$ref: '#/components/responses/InternalServerError'}
+        '503': {$ref: '#/components/responses/DependencyUnavailable'}
+  /v2/companies/{companyId}/project-groups/{projectGroupId}/projects/{projectId}/product-instance-expansions:
+    post:
+      operationId: createProductInstanceExpansionAtProject
+      parameters:
+        - {$ref: '#/components/parameters/CompanyId'}
+        - {$ref: '#/components/parameters/ProjectGroupId'}
+        - {$ref: '#/components/parameters/ProjectId'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductInstanceExpansionRequest'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductInstanceExpansion'
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '500': {$ref: '#/components/responses/InternalServerError'}
+        '503': {$ref: '#/components/responses/DependencyUnavailable'}
+  /v2/companies/{companyId}/project-groups/{projectGroupId}/projects/{projectId}/limit-checks:
+    post:
+      operationId: createLimitCheck
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LimitCheckRequest'
+      parameters:
+        - {$ref: '#/components/parameters/CompanyId'}
+        - {$ref: '#/components/parameters/ProjectGroupId'}
+        - {$ref: '#/components/parameters/ProjectId'}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LimitCheck'
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422':
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: '#/components/schemas/LimitExceededError'
+                  - $ref: '#/components/schemas/Error'
+        '500': {$ref: '#/components/responses/InternalServerError'}
+        '503': {$ref: '#/components/responses/DependencyUnavailable'}
+  /v2/companies/{companyId}/project-groups/{projectGroupId}/projects/{projectId}/prices:
+    post:
+      operationId: createPriceCalculation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PriceRequest'
+      parameters:
+        - {$ref: '#/components/parameters/CompanyId'}
+        - {$ref: '#/components/parameters/ProjectGroupId'}
+        - {$ref: '#/components/parameters/ProjectId'}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PriceResult'
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/PriceRestoreRefused'}
+        '500': {$ref: '#/components/responses/InternalServerError'}
+        '503': {$ref: '#/components/responses/DependencyUnavailable'}
+  /v2/companies/{companyId}/project-groups/{projectGroupId}/projects/{projectId}/orderable-providers:
+    get:
+      operationId: listOrderableProvidersAtProject
+      parameters:
+        - {$ref: '#/components/parameters/CompanyId'}
+        - {$ref: '#/components/parameters/ProjectGroupId'}
+        - {$ref: '#/components/parameters/ProjectId'}
+        - {$ref: '#/components/parameters/OrderableProviderProductKey'}
+        - {$ref: '#/components/parameters/OrderableProviderCondition'}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/OrderableProviderList'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '500': {$ref: '#/components/responses/InternalServerError'}
+        '503': {$ref: '#/components/responses/DependencyUnavailable'}
+  /v2/products:
+    get:
+      operationId: getProducts
+      parameters:
+        - {$ref: '#/components/parameters/Page'}
+        - {$ref: '#/components/parameters/Size'}
+        - {$ref: '#/components/parameters/Sort'}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductPage'
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '500': {$ref: '#/components/responses/InternalServerError'}
+        '503': {$ref: '#/components/responses/DependencyUnavailable'}
+  /v2/products/{productKey}:
+    get:
+      operationId: getProduct
+      parameters:
+        - {$ref: '#/components/parameters/ProductKey'}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductDetail'
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404':
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '500': {$ref: '#/components/responses/InternalServerError'}
+        '503': {$ref: '#/components/responses/DependencyUnavailable'}
+  /v2/companies/{companyId}/project-groups/{projectGroupId}/projects/{projectId}/products/{productKey}/attachable-products:
+    get:
+      operationId: getAttachableProducts
+      parameters:
+        - {$ref: '#/components/parameters/ProductKey'}
+        - {$ref: '#/components/parameters/CompanyId'}
+        - {$ref: '#/components/parameters/ProjectGroupId'}
+        - {$ref: '#/components/parameters/ProjectId'}
+        - {$ref: '#/components/parameters/SourceProductInstanceId'}
+        - {$ref: '#/components/parameters/SourceAttributes'}
+        - {$ref: '#/components/parameters/Page'}
+        - {$ref: '#/components/parameters/Size'}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttachableProductPage'
+        '400':
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '500': {$ref: '#/components/responses/InternalServerError'}
+        '503': {$ref: '#/components/responses/DependencyUnavailable'}
+  /v2/companies/{companyId}/project-groups/{projectGroupId}/projects/{projectId}/products/{productKey}/attachment-targets:
+    get:
+      operationId: getAttachmentTargets
+      parameters:
+        - {$ref: '#/components/parameters/ProductKey'}
+        - {$ref: '#/components/parameters/CompanyId'}
+        - {$ref: '#/components/parameters/ProjectGroupId'}
+        - {$ref: '#/components/parameters/ProjectId'}
+        - {$ref: '#/components/parameters/AttachmentTargetProductKey'}
+        - {$ref: '#/components/parameters/SourceProductInstanceId'}
+        - {$ref: '#/components/parameters/SourceAttributes'}
+        - {$ref: '#/components/parameters/Page'}
+        - {$ref: '#/components/parameters/Size'}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttachmentTargetPage'
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404':
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '500': {$ref: '#/components/responses/InternalServerError'}
+        '503': {$ref: '#/components/responses/DependencyUnavailable'}
+  /v2/companies/{companyId}/project-groups/{projectGroupId}/projects/{projectId}/product-instances/{productInstanceId}/operations:
+    get:
+      operationId: getInstanceOperationsAtProject
+      parameters:
+        - {$ref: '#/components/parameters/CompanyId'}
+        - {$ref: '#/components/parameters/ProjectGroupId'}
+        - {$ref: '#/components/parameters/ProjectId'}
+        - {$ref: '#/components/parameters/ProductInstanceId'}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [operations]
+                properties:
+                  operations:
+                    type: array
+                    items: {$ref: '#/components/schemas/InstanceOperation'}
+                  links:
+                    type: array
+                    items: {$ref: '#/components/schemas/InstanceLink'}
+                  linkableRelations:
+                    type: array
+                    items: {$ref: '#/components/schemas/LinkableRelation'}
+                  unmappedOperationKinds:
+                    type: array
+                    items: {type: string}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '500': {$ref: '#/components/responses/InternalServerError'}
+        '503': {$ref: '#/components/responses/DependencyUnavailable'}
+  /v2/deployment-plans:
+    get:
+      operationId: getDeploymentPlans
+      parameters:
+        - name: projectGroupId
+          in: query
+          required: false
+          schema: {type: string, format: uuid}
+        - name: projectId
+          in: query
+          required: false
+          schema: {type: string, format: uuid}
+        - {$ref: '#/components/parameters/Page'}
+        - {$ref: '#/components/parameters/Size'}
+        - {$ref: '#/components/parameters/Sort'}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeploymentPlanSummaryPage'
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '500': {$ref: '#/components/responses/InternalServerError'}
+        '503': {$ref: '#/components/responses/DependencyUnavailable'}
+  /v2/companies/{companyId}/project-groups/{projectGroupId}/projects/{projectId}/deployment-plans:
+    get:
+      operationId: getDeploymentPlansAtProject
+      parameters:
+        - {$ref: '#/components/parameters/CompanyId'}
+        - {$ref: '#/components/parameters/ProjectGroupId'}
+        - {$ref: '#/components/parameters/ProjectId'}
+        - {$ref: '#/components/parameters/Page'}
+        - {$ref: '#/components/parameters/Size'}
+        - {$ref: '#/components/parameters/Sort'}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeploymentPlanSummaryPage'
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '500': {$ref: '#/components/responses/InternalServerError'}
+        '503': {$ref: '#/components/responses/DependencyUnavailable'}
+    post:
+      operationId: createDeploymentPlan
+      parameters:
+        - {$ref: '#/components/parameters/CompanyId'}
+        - {$ref: '#/components/parameters/ProjectGroupId'}
+        - {$ref: '#/components/parameters/ProjectId'}
+        - {$ref: '#/components/parameters/IdempotencyKey'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlanFromProductsRequest'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeploymentPlan'
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeploymentPlan'
+        '400':
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404':
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '409':
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '422':
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '500': {$ref: '#/components/responses/InternalServerError'}
+        '503': {$ref: '#/components/responses/DependencyUnavailable'}
+  /v2/companies/{companyId}/project-groups/{projectGroupId}/projects/{projectId}/deployment-plan-checks:
+    post:
+      operationId: checkDeploymentPlan
+      parameters:
+        - {$ref: '#/components/parameters/CompanyId'}
+        - {$ref: '#/components/parameters/ProjectGroupId'}
+        - {$ref: '#/components/parameters/ProjectId'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/DeploymentPlanCheckRequest'}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeploymentPlanCheck'
+        '400':
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '500': {$ref: '#/components/responses/InternalServerError'}
+        '503': {$ref: '#/components/responses/DependencyUnavailable'}
+  /v2/companies/{companyId}/project-groups/{projectGroupId}/projects/{projectId}/deployments:
+    get:
+      operationId: getDeploymentsAtProject
+      parameters:
+        - {$ref: '#/components/parameters/CompanyId'}
+        - {$ref: '#/components/parameters/ProjectGroupId'}
+        - {$ref: '#/components/parameters/ProjectId'}
+        - name: stage
+          in: query
+          required: false
+          style: form
+          explode: true
+          schema:
+            type: array
+            items: {type: string}
+        - name: source
+          in: query
+          required: false
+          style: form
+          explode: true
+          schema:
+            type: array
+            items: {type: string}
+        - name: q
+          in: query
+          required: false
+          schema: {type: string, maxLength: 200}
+        - name: createdBy
+          in: query
+          required: false
+          schema:
+            oneOf:
+              - {type: string, const: me}
+              - {type: string, format: uuid}
+        - name: deploymentPlanId
+          in: query
+          required: false
+          schema: {type: string, format: uuid}
+        - {$ref: '#/components/parameters/Page'}
+        - {$ref: '#/components/parameters/Size'}
+        - name: sort
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: ['createdAt,desc', 'createdAt,asc', createdAt]
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeploymentListPage'
+        '400':
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '500': {$ref: '#/components/responses/InternalServerError'}
+        '503': {$ref: '#/components/responses/DependencyUnavailable'}
+  /v2/companies/{companyId}/project-groups/{projectGroupId}/projects/{projectId}/deployment-plans/{planId}:
+    get:
+      operationId: getDeploymentPlan
+      parameters:
+        - {$ref: '#/components/parameters/CompanyId'}
+        - {$ref: '#/components/parameters/ProjectGroupId'}
+        - {$ref: '#/components/parameters/ProjectId'}
+        - {$ref: '#/components/parameters/PlanId'}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeploymentPlan'
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/PlanNotFound'}
+        '500': {$ref: '#/components/responses/InternalServerError'}
+        '503': {$ref: '#/components/responses/DependencyUnavailable'}
+    put:
+      operationId: replaceDeploymentPlan
+      parameters:
+        - {$ref: '#/components/parameters/CompanyId'}
+        - {$ref: '#/components/parameters/ProjectGroupId'}
+        - {$ref: '#/components/parameters/ProjectId'}
+        - {$ref: '#/components/parameters/PlanId'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeploymentPlanReplaceRequest'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeploymentPlan'
+        '400':
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/PlanNotFound'}
+        '409':
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '422':
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '500': {$ref: '#/components/responses/InternalServerError'}
+        '503': {$ref: '#/components/responses/DependencyUnavailable'}
+    delete:
+      operationId: deleteDeploymentPlan
+      parameters:
+        - {$ref: '#/components/parameters/CompanyId'}
+        - {$ref: '#/components/parameters/ProjectGroupId'}
+        - {$ref: '#/components/parameters/ProjectId'}
+        - {$ref: '#/components/parameters/PlanId'}
+      responses:
+        '204': {}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '500': {$ref: '#/components/responses/InternalServerError'}
+        '503': {$ref: '#/components/responses/DependencyUnavailable'}
+  /v2/companies/{companyId}/project-groups/{projectGroupId}/projects/{projectId}/orders:
+    post:
+      operationId: createOrder
+      parameters:
+        - {$ref: '#/components/parameters/CompanyId'}
+        - {$ref: '#/components/parameters/ProjectGroupId'}
+        - {$ref: '#/components/parameters/ProjectId'}
+        - {$ref: '#/components/parameters/IdempotencyKey'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderRequest'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Order'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '409':
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/OrderReconfirmError'}
+        '422':
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/OrderRefusedError'
+                  - $ref: '#/components/schemas/LimitExceededError'
+                  - $ref: '#/components/schemas/MoneyLimitRefusedError'
+                  - $ref: '#/components/schemas/StoredOrderRefusedError'
+                  - $ref: '#/components/schemas/PlainOrderRefusedError'
+        '500': {$ref: '#/components/responses/OrderInternalServerError'}
+        '503': {$ref: '#/components/responses/DependencyUnavailable'}
+  /v2/companies/{companyId}/project-groups/{projectGroupId}/projects/{projectId}/orders/by-idempotency-key:
+    get:
+      operationId: getOrderByIdempotencyKey
+      parameters:
+        - {$ref: '#/components/parameters/CompanyId'}
+        - {$ref: '#/components/parameters/ProjectGroupId'}
+        - {$ref: '#/components/parameters/ProjectId'}
+        - {$ref: '#/components/parameters/IdempotencyKey'}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderByIdempotencyKey'
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404':
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '500': {$ref: '#/components/responses/InternalServerError'}
+        '503': {$ref: '#/components/responses/DependencyUnavailable'}
+  /v2/companies/{companyId}/project-groups/{projectGroupId}/projects/{projectId}/orders/{orderId}/product-instance-changes:
+    get:
+      operationId: getOrderAtProject
+      parameters:
+        - {$ref: '#/components/parameters/CompanyId'}
+        - {$ref: '#/components/parameters/ProjectGroupId'}
+        - {$ref: '#/components/parameters/ProjectId'}
+        - name: orderId
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderDetail'
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404':
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '500': {$ref: '#/components/responses/InternalServerError'}
+        '503': {$ref: '#/components/responses/DependencyUnavailable'}
+  /v2/companies/{companyId}/project-groups/{projectGroupId}/projects/{projectId}/quota-increase-requests:
+    post:
+      operationId: createQuotaIncreaseRequests
+      parameters:
+        - {$ref: '#/components/parameters/CompanyId'}
+        - {$ref: '#/components/parameters/ProjectGroupId'}
+        - {$ref: '#/components/parameters/ProjectId'}
+        - {$ref: '#/components/parameters/IdempotencyKey'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/QuotaIncreaseRequest'}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Order'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409':
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/QuotaIncreaseRequestRefusedError'
+                  - $ref: '#/components/schemas/OrderReconfirmError'
+        '422':
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/OrderRefusedError'
+                  - $ref: '#/components/schemas/LimitExceededError'
+                  - $ref: '#/components/schemas/StoredOrderRefusedError'
+        '500': {$ref: '#/components/responses/OrderInternalServerError'}
+        '503': {$ref: '#/components/responses/DependencyUnavailable'}
+  /v2/companies/{companyId}/project-groups/{projectGroupId}/projects/{projectId}/order-intents:
+    post:
+      operationId: placeOrderIntent
+      parameters:
+        - {$ref: '#/components/parameters/CompanyId'}
+        - {$ref: '#/components/parameters/ProjectGroupId'}
+        - {$ref: '#/components/parameters/ProjectId'}
+        - {$ref: '#/components/parameters/IdempotencyKey'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderIntentRequest'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/OrderIntentResult'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409':
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '422':
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/OrderIntentRefusedError'}
+        '500': {$ref: '#/components/responses/OrderInternalServerError'}
+        '503': {$ref: '#/components/responses/DependencyUnavailable'}
+  /v2/companies/{companyId}/project-groups/{projectGroupId}/projects/{projectId}/operation-targets:
+    get:
+      operationId: getOperationTargets
+      parameters:
+        - {$ref: '#/components/parameters/CompanyId'}
+        - {$ref: '#/components/parameters/ProjectGroupId'}
+        - {$ref: '#/components/parameters/ProjectId'}
+        - {$ref: '#/components/parameters/TargetOperationKey'}
+        - {$ref: '#/components/parameters/TargetSchedulableOnly'}
+        - {$ref: '#/components/parameters/TargetProductKey'}
+        - {$ref: '#/components/parameters/TargetNameLike'}
+        - {$ref: '#/components/parameters/Page'}
+        - {$ref: '#/components/parameters/Size'}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperationTargetPage'
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '500': {$ref: '#/components/responses/InternalServerError'}
+        '503': {$ref: '#/components/responses/DependencyUnavailable'}
+  ? /v2/companies/{companyId}/project-groups/{projectGroupId}/projects/{projectId}/product-instances/{productInstanceId}/terminal-tickets
+  : post:
+      operationId: createTerminalTicket
+      parameters:
+        - {$ref: '#/components/parameters/CompanyId'}
+        - {$ref: '#/components/parameters/ProjectGroupId'}
+        - {$ref: '#/components/parameters/ProjectId'}
+        - {$ref: '#/components/parameters/ProductInstanceId'}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TerminalTicketResponse'
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422':
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '500': {$ref: '#/components/responses/InternalServerError'}
+        '503': {$ref: '#/components/responses/DependencyUnavailable'}
+  /v2/companies/{companyId}/project-groups/{projectGroupId}/projects/{projectId}/product-instances/{productInstanceId}/actions:
+    post:
+      operationId: createProductInstanceAction
+      parameters:
+        - {$ref: '#/components/parameters/CompanyId'}
+        - {$ref: '#/components/parameters/ProjectGroupId'}
+        - {$ref: '#/components/parameters/ProjectId'}
+        - {$ref: '#/components/parameters/ProductInstanceId'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ProductInstanceActionRequest'}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ProductInstanceActionResponse'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422':
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '500': {$ref: '#/components/responses/OrderInternalServerError'}
+        '503': {$ref: '#/components/responses/DependencyUnavailable'}
+  /v2/companies/{companyId}/project-groups/{projectGroupId}/projects/{projectId}/product-instances/{productInstanceId}/kubeconfigs:
+    post:
+      operationId: createKubeconfig
+      parameters:
+        - {$ref: '#/components/parameters/CompanyId'}
+        - {$ref: '#/components/parameters/ProjectGroupId'}
+        - {$ref: '#/components/parameters/ProjectId'}
+        - {$ref: '#/components/parameters/ProductInstanceId'}
+      responses:
+        '201':
+          headers:
+            Cache-Control:
+              schema: {type: string, const: no-store}
+            Pragma:
+              schema: {type: string, const: no-cache}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/KubeconfigResponse'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403':
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '404':
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '422':
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '500': {$ref: '#/components/responses/InternalServerError'}
+        '503': {$ref: '#/components/responses/DependencyUnavailable'}
+    delete:
+      operationId: revokeKubeconfigs
+      parameters:
+        - {$ref: '#/components/parameters/CompanyId'}
+        - {$ref: '#/components/parameters/ProjectGroupId'}
+        - {$ref: '#/components/parameters/ProjectId'}
+        - {$ref: '#/components/parameters/ProductInstanceId'}
+      responses:
+        '204': {}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403':
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '404':
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '422':
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '500': {$ref: '#/components/responses/InternalServerError'}
+        '503': {$ref: '#/components/responses/DependencyUnavailable'}
+  /v2/companies/{companyId}/project-groups/{projectGroupId}/projects/{projectId}/product-instances/{productInstanceId}/credentials:
+    get:
+      operationId: getProjectProductCredentials
+      parameters:
+        - {$ref: '#/components/parameters/CompanyId'}
+        - {$ref: '#/components/parameters/ProjectGroupId'}
+        - {$ref: '#/components/parameters/ProjectId'}
+        - {$ref: '#/components/parameters/ProductInstanceId'}
+      responses:
+        '200':
+          headers:
+            Cache-Control:
+              schema: {type: string, const: no-store}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ProductCredentialsResponse'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404':
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '503': {$ref: '#/components/responses/DependencyUnavailable'}
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    OrderableProviderProductKey:
+      name: productKey
+      in: query
+      required: false
+      schema: {type: string}
+    OrderableProviderCondition:
+      name: condition
+      in: query
+      required: false
+      schema:
+        type: array
+        items: {type: string, maxLength: 321}
+      style: form
+      explode: true
+    Page:
+      name: page
+      in: query
+      required: false
+      schema: {type: integer, minimum: 0, default: 0}
+    Size:
+      name: size
+      in: query
+      required: false
+      schema: {type: integer, minimum: 1, maximum: 100, default: 20}
+    Sort:
+      name: sort
+      in: query
+      required: false
+      schema:
+        type: array
+        items: {type: string}
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema: {type: string, format: uuid}
+    PlanId:
+      name: planId
+      in: path
+      required: true
+      schema: {type: string, format: uuid}
+    ProductKey:
+      name: productKey
+      in: path
+      required: true
+      schema: {$ref: '#/components/schemas/ProductKey'}
+    ProductInstanceId:
+      name: productInstanceId
+      in: path
+      required: true
+      schema: {type: string, format: uuid}
+    CompanyId:
+      name: companyId
+      in: path
+      required: true
+      schema: {type: string, format: uuid}
+    ProjectGroupId:
+      name: projectGroupId
+      in: path
+      required: true
+      schema: {type: string, format: uuid}
+    ProjectId:
+      name: projectId
+      in: path
+      required: true
+      schema: {type: string, format: uuid}
+    InventoryStatus:
+      name: status
+      in: query
+      required: false
+      schema:
+        type: array
+        maxItems: 20
+        items: {$ref: '#/components/schemas/ProductInstanceStatus'}
+    InventoryProductKey:
+      name: productKey
+      in: query
+      required: false
+      schema:
+        type: array
+        maxItems: 20
+        items: {$ref: '#/components/schemas/ProductKey'}
+    InventoryTags:
+      name: __filter.tag
+      in: query
+      required: false
+      schema:
+        type: array
+        maxItems: 20
+        items: {type: string, maxLength: 385}
+    InventoryTagsNe:
+      name: __filter.tag.ne
+      in: query
+      required: false
+      schema:
+        type: array
+        maxItems: 20
+        items: {type: string, maxLength: 385}
+    TargetOperationKey:
+      name: operationKey
+      in: query
+      required: true
+      schema: {type: string, maxLength: 50}
+    TargetSchedulableOnly:
+      name: schedulableOnly
+      in: query
+      required: false
+      schema: {type: boolean, default: false}
+    AttachmentTargetProductKey:
+      name: targetProductKey
+      in: query
+      required: false
+      schema: {$ref: '#/components/schemas/ProductKey'}
+    SourceProductInstanceId:
+      name: sourceProductInstanceId
+      in: query
+      required: false
+      schema:
+        type: string
+        format: uuid
+    SourceAttributes:
+      name: sourceAttributes
+      in: query
+      required: false
+      schema:
+        type: array
+        maxItems: 20
+        items:
+          type: string
+    TargetProductKey:
+      name: productKey
+      in: query
+      required: false
+      schema:
+        type: array
+        maxItems: 20
+        items: {$ref: '#/components/schemas/ProductKey'}
+    TargetNameLike:
+      name: name.like
+      in: query
+      required: false
+      schema: {type: string, maxLength: 120}
+    CombinationSort:
+      name: sort
+      in: query
+      required: false
+      schema:
+        type: array
+        items: {type: string}
+  responses:
+    BadRequest:
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    MoneyLimitRejected:
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/MoneyLimitRejectedError'}
+    Unauthorized:
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    Forbidden:
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    PriceRestoreRefused:
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    NotFound:
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    PlanNotFound:
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    DependencyUnavailable:
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/DependencyUnavailableError'}
+    MoneyLimitDependencyUnavailable:
+      content:
+        application/json:
+          schema:
+            oneOf:
+              - $ref: '#/components/schemas/DependencyUnavailableError'
+              - $ref: '#/components/schemas/MoneyLimitUnavailableError'
+    InternalServerError: {}
+    OrderInternalServerError:
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+  schemas:
+    CustomMoneyLimitRequest:
+      type: object
+      required: [value, currency, unit]
+      properties:
+        value:
+          oneOf:
+            - type: string
+              pattern: '^(0|[1-9][0-9]{0,28})(\.[0-9]{1,9})?$'
+            - type: number
+        currency:
+          type: string
+          pattern: '^[A-Za-z]{3}$'
+        unit:
+          type: string
+          enum: [HOURS, DAYS, MONTHS]
+    MoneyLimitAmount:
+      type: object
+      required: [value, currency, unit]
+      properties:
+        value: {type: number}
+        currency: {type: string}
+        unit: {type: string, enum: [HOURS, DAYS, MONTHS]}
+    ProjectMoneyLimitsResponse:
+      type: object
+      required: [scopeType, scopeId, usage, editable]
+      properties:
+        scopeType: {type: string, enum: [project, project_group]}
+        scopeId: {type: string, format: uuid}
+        systemLimit:
+          oneOf: [{$ref: '#/components/schemas/MoneyLimitAmount'}, {type: 'null'}]
+        customLimit:
+          oneOf: [{$ref: '#/components/schemas/MoneyLimitAmount'}, {type: 'null'}]
+        effectiveLimit:
+          oneOf: [{$ref: '#/components/schemas/MoneyLimitEffectiveLimit'}, {type: 'null'}]
+        usage:
+          type: number
+        remaining:
+          type: [number, 'null']
+        maxValue:
+          type: 'null'
+        editable:
+          type: boolean
+        readOnlyReason:
+          oneOf: [{type: string, enum: [FREEMIUM, NO_PERMISSION]}, {type: 'null'}]
+        inCompanyCurrency:
+          $ref: '#/components/schemas/MoneyLimitInCompanyCurrency'
+    MoneyLimitInCompanyCurrency:
+      type: object
+      required: [currency, exchangeRate]
+      properties:
+        currency: {type: string}
+        exchangeRate: {type: number}
+        systemLimit: {$ref: '#/components/schemas/MoneyLimitAmount'}
+        customLimit: {$ref: '#/components/schemas/MoneyLimitAmount'}
+        effectiveLimit: {$ref: '#/components/schemas/MoneyLimitEffectiveLimit'}
+        usage: {type: number}
+        remaining: {type: number}
+        maxValue: {$ref: '#/components/schemas/MoneyLimitAmount'}
+    MoneyLimitEffectiveLimit:
+      type: object
+      required: [value, currency, unit, source, isSystem]
+      properties:
+        value: {type: number}
+        currency: {type: string}
+        unit: {type: string, enum: [HOURS, DAYS, MONTHS]}
+        source: {type: string, enum: [PROJECT, PROJECT_GROUP, COMPANY]}
+        isSystem: {type: boolean}
+    MoneyLimitRejectedError:
+      type: object
+      required: [code, message]
+      properties:
+        code: {type: string, enum: [BAD_REQUEST, UNPROCESSABLE_CONTENT]}
+        message:
+          type: string
+        details:
+          type: object
+          required: [reason]
+          properties:
+            reason:
+              type: string
+    CustomMoneyLimitResponse:
+      type: object
+      required: [scopeType, scopeId, value, currency, unit]
+      properties:
+        scopeType: {type: string, enum: [company, project, project_group]}
+        scopeId: {type: string, format: uuid}
+        value: {type: number}
+        currency: {type: string}
+        unit: {type: string, enum: [HOURS, DAYS, MONTHS]}
+    MoneyLimitVerdict:
+      type: object
+      required: [status, isWithinLimits, reason, checkedLimits]
+      properties:
+        status: {type: string, enum: [DISABLED, NOT_EVALUATED, EVALUATED]}
+        isWithinLimits:
+          type: [boolean, 'null']
+        reason:
+          type: [string, 'null']
+        checkedLimits:
+          type: array
+          items: {$ref: '#/components/schemas/CheckedLimit'}
+    CheckedLimit:
+      type: object
+      required: [scopeType, scopeId, limitCode, limitDefinitionId, isSystem, value, currency, unit, usage, demand, remaining]
+      properties:
+        scopeType: {type: string}
+        scopeId:
+          type: string
+          format: uuid
+        limitCode:
+          type: string
+        isSystem:
+          type: boolean
+        limitDefinitionId:
+          type: string
+          format: uuid
+        value: {type: string}
+        currency: {type: string}
+        unit: {type: string, enum: [HOURS, DAYS, MONTHS]}
+        usage:
+          type: string
+        demand: {type: string}
+        remaining:
+          type: string
+        inCompanyCurrency:
+          $ref: '#/components/schemas/CheckedLimitInCompanyCurrency'
+    CheckedLimitInCompanyCurrency:
+      type: object
+      required: [currency, exchangeRate, value, usage, demand, remaining]
+      properties:
+        currency: {type: string}
+        exchangeRate:
+          type: number
+        rateTimestamp:
+          type: string
+          format: date-time
+        value: {type: string}
+        usage: {type: string}
+        demand: {type: string}
+        remaining: {type: string}
+    MoneyLimitRefusedError:
+      allOf:
+        - $ref: '#/components/schemas/Error'
+        - type: object
+          required: [details]
+          properties:
+            code: {type: string, const: UNPROCESSABLE_CONTENT}
+            details:
+              type: object
+              required: [reason, checkedLimits]
+              properties:
+                reason: {type: string, enum: [LIMIT_EXCEEDED, LIMIT_NOT_CONFIGURED]}
+                checkedLimits:
+                  type: array
+                  items: {$ref: '#/components/schemas/CheckedLimit'}
+                breaches:
+                  type: array
+                  items: {$ref: '#/components/schemas/LimitHeadroom'}
+    TerminalTicketResponse:
+      type: object
+      required: [ticketId]
+      properties:
+        ticketId:
+          type: string
+    SystemKeyVerificationResponse:
+      type: object
+      additionalProperties: false
+      required: [verified, orderId]
+      properties:
+        verified:
+          type: boolean
+        orderId:
+          type: [string, 'null']
+          format: uuid
+    ProductInstanceActionRequest:
+      oneOf:
+        - $ref: '#/components/schemas/GenerateSystemKeyActionRequest'
+        - $ref: '#/components/schemas/VerifySystemKeyActionRequest'
+      discriminator:
+        propertyName: type
+        mapping:
+          GENERATE_SYSTEM_KEY: '#/components/schemas/GenerateSystemKeyActionRequest'
+          VERIFY_SYSTEM_KEY: '#/components/schemas/VerifySystemKeyActionRequest'
+    GenerateSystemKeyActionRequest:
+      type: object
+      additionalProperties: false
+      required: [type]
+      properties:
+        type: {type: string, enum: [GENERATE_SYSTEM_KEY]}
+    VerifySystemKeyActionRequest:
+      type: object
+      additionalProperties: false
+      required: [type]
+      properties:
+        type: {type: string, enum: [VERIFY_SYSTEM_KEY]}
+    ProductInstanceActionResponse:
+      oneOf:
+        - $ref: '#/components/schemas/GenerateSystemKeyActionResponse'
+        - $ref: '#/components/schemas/VerifySystemKeyActionResponse'
+      discriminator:
+        propertyName: type
+        mapping:
+          GENERATE_SYSTEM_KEY: '#/components/schemas/GenerateSystemKeyActionResponse'
+          VERIFY_SYSTEM_KEY: '#/components/schemas/VerifySystemKeyActionResponse'
+    GenerateSystemKeyActionResponse:
+      type: object
+      additionalProperties: false
+      required: [type, systemKey]
+      properties:
+        type: {type: string, enum: [GENERATE_SYSTEM_KEY]}
+        systemKey: {$ref: '#/components/schemas/SystemKeyResponse'}
+    VerifySystemKeyActionResponse:
+      type: object
+      additionalProperties: false
+      required: [type, verification]
+      properties:
+        type: {type: string, enum: [VERIFY_SYSTEM_KEY]}
+        verification: {$ref: '#/components/schemas/SystemKeyVerificationResponse'}
+    SystemKeyResponse:
+      type: object
+      additionalProperties: false
+      required: [publicKey, fingerprint, sshUsername, verified]
+      properties:
+        publicKey:
+          type: string
+        fingerprint:
+          type: [string, 'null']
+        sshUsername:
+          type: string
+        verified:
+          type: boolean
+    ProductCredentialsResponse:
+      type: object
+      additionalProperties: false
+      required: [username, password]
+      properties:
+        username: {type: string}
+        password:
+          type: string
+    KubeconfigResponse:
+      type: object
+      required: [kubeconfig, credentialType, issuedAt, expiresAt]
+      properties:
+        kubeconfig:
+          type: string
+        credentialType:
+          type: string
+        issuedAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: [string, 'null']
+          format: date-time
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          enum: [BAD_REQUEST, UNAUTHORIZED, FORBIDDEN, NOT_FOUND, CONFLICT, UNPROCESSABLE_CONTENT, DEPENDENCY_UNAVAILABLE, INTERNAL_ERROR]
+        message:
+          type: string
+        details: {$ref: '#/components/schemas/ErrorDetails'}
+    OrderByIdempotencyKey:
+      type: object
+      required: [orderId]
+      properties:
+        orderId:
+          type: string
+          format: uuid
+    ErrorDetails:
+      type: object
+      required: [reason]
+      properties:
+        orderId:
+          type: string
+          format: uuid
+        reason:
+          type: string
+          enum:
+            - ERR_VALIDATION
+            - ERR_COMPLEX_FILTER_UNSUPPORTED
+            - ERR_PARAMETER_LIMIT_EXCEEDED
+            - ERR_FORBIDDEN
+            - ERR_SCOPE_INCOHERENT
+            - ERR_LIMIT_EXCEEDED
+            - LIMIT_EXCEEDED
+            - LIMIT_NOT_CONFIGURED
+            - ERR_IDEMPOTENCY_CONFLICT
+            - ERR_PLAN_IN_PROGRESS
+            - ERR_ATTRIBUTE_UNRESOLVED
+            - ERR_CONFIGURATION_DRIFT
+            - ERR_CLOSURE_UNSATISFIABLE
+            - ERR_DEPENDENCY_MISSING
+            - ERR_EDGE_UNDECLARED
+            - ERR_TARGET_CHANGED
+            - ERR_PLAN_NOT_EXECUTABLE
+            - ERR_PLAN_CHANGED_RECONFIRM
+            - ERR_ORDER_IN_PROGRESS
+            - ERR_TARGET_BUSY
+            - ERR_ATTRIBUTE_NOT_DECLARED
+            - ERR_ATTRIBUTE_NOT_PATCHABLE
+            - ERR_ATTRIBUTES_NOT_COMBINABLE
+            - ERR_EPHEMERAL_ID_DUPLICATE
+            - ERR_INTENT_NOT_EXECUTABLE
+            - ERR_OPERATION_NEEDS_CONFIRMATION
+            - ERR_PRICE_UNAVAILABLE
+            - ERR_PRICE_CONFIGURATION_MISMATCH
+            - ERR_PRICE_CEILING_EXCEEDED
+            - ERR_QUOTA_INCREASE_REFUSED
+            - ERR_OPERATION_NOT_SCHEDULABLE
+            - ERR_SPEC_REJECTED_BY_POLICY
+            - ERR_TARGET_NOT_FOUND
+            - ERR_TARGET_OPERATION_UNSUPPORTED
+            - ERR_SCHEDULE_PAIR_INCONSISTENT
+            - ERR_TARGET_NOT_RUNNABLE
+            - ERR_SCHEDULE_REVISION_CONFLICT
+            - ERR_DEPENDENCY_UNAVAILABLE
+            - ERR_TOO_MANY_POINTS
+        fields:
+          type: array
+          items:
+            type: object
+            properties:
+              field: {type: string}
+              problem: {type: string}
+        attributeKeys:
+          type: array
+          items: {type: string}
+        ephemeralIds:
+          type: array
+          items: {type: string, format: uuid}
+        links:
+          type: array
+          items:
+            type: object
+            required: [ephemeralId, productInstanceId, counterpartProductInstanceId]
+            properties:
+              ephemeralId: {type: string, format: uuid}
+              productInstanceId:
+                type: string
+                format: uuid
+              counterpartProductInstanceId:
+                type: string
+                format: uuid
+              side:
+                allOf:
+                  - $ref: '#/components/schemas/LinkSide'
+        dependency:
+          allOf:
+            - $ref: '#/components/schemas/DependencyName'
+    DependencyName:
+      type: string
+      enum: [PRODUCT_CATALOG, PRODUCT_INVENTORY, RECONCILIATION, CORE_PROJECT_MANAGER, FLEX_PRICE, FLEX_QUOTA, FLEX_MANAGER, PROJECT_ACCOUNT_MANAGER, AUTH_SERVICE, ORDER_FULFILLMENT, WEB_TERMINAL, K8S_CONNECTOR, NETBOX_CONNECTOR, FLEX_HETZNER, VAULT, LOG_MANAGER]
+    DependencyUnavailableError:
+      allOf:
+        - $ref: '#/components/schemas/Error'
+        - type: object
+          required: [code, details]
+          properties:
+            code:
+              type: string
+              enum: [DEPENDENCY_UNAVAILABLE]
+            details:
+              type: object
+              required: [reason, dependency]
+              properties:
+                reason:
+                  type: string
+                  enum: [ERR_DEPENDENCY_UNAVAILABLE]
+                dependency:
+                  $ref: '#/components/schemas/DependencyName'
+    MoneyLimitUnavailableError:
+      type: object
+      required: [code, message, details]
+      properties:
+        code:
+          type: string
+          enum: [DEPENDENCY_UNAVAILABLE]
+        message:
+          type: string
+        details:
+          type: object
+          required: [reason]
+          properties:
+            reason:
+              type: string
+              enum: [money-limit-definition-missing, money-limit-usage-unavailable]
+    ConfigurationResolutionRequest:
+      type: object
+      required: [products]
+      unevaluatedProperties: false
+      properties:
+        products:
+          type: array
+          minItems: 1
+          items: {$ref: '#/components/schemas/RequestedProduct'}
+        relationships:
+          type: array
+          items: {$ref: '#/components/schemas/RequestedRelationship'}
+        attributes:
+          type: array
+          items: {$ref: '#/components/schemas/SuppliedAttributeValue'}
+        presetId:
+          type: string
+          format: uuid
+    RequestedProduct:
+      type: object
+      required: [ephemeralId, productKey]
+      unevaluatedProperties: false
+      properties:
+        ephemeralId:
+          type: string
+          format: uuid
+        productKey: {$ref: '#/components/schemas/ProductKey'}
+        nodeVersionId:
+          type: string
+          format: uuid
+        quantity: {type: integer, minimum: 1, default: 1}
+    RequestedRelationship:
+      type: object
+      required: [fromEphemeralId, toEphemeralId]
+      unevaluatedProperties: false
+      properties:
+        fromEphemeralId: {type: string, format: uuid}
+        toEphemeralId: {type: string, format: uuid}
+    ConfigurationResolution:
+      type: object
+      required: [products, openAttributes, resolvedByUserAttributes, autoResolvedAttributes]
+      properties:
+        products:
+          type: array
+          items: {$ref: '#/components/schemas/ResolvedProduct'}
+        openAttributes:
+          type: array
+          items: {$ref: '#/components/schemas/OpenAttribute'}
+        resolvedByUserAttributes:
+          type: array
+          items: {$ref: '#/components/schemas/ResolvedAttribute'}
+        autoResolvedAttributes:
+          type: array
+          items: {$ref: '#/components/schemas/ResolvedAttribute'}
+        limitVerdict:
+          $ref: '#/components/schemas/LimitVerdict'
+        moneyVerdict:
+          $ref: '#/components/schemas/MoneyLimitVerdict'
+    LinkOperation:
+      type: object
+      required: [operationType, side]
+      unevaluatedProperties: false
+      allOf:
+        - if:
+            not: {required: [counterpartConfigurationId]}
+          then:
+            properties:
+              operationType: {enum: [LINK, UNLINK, RETARGET]}
+              linkAttributes: {not: {}}
+              configuration: {not: {}}
+            allOf:
+              - if:
+                  properties: {operationType: {const: LINK}}
+                  required: [operationType]
+                then:
+                  required: [counterpartProductKey]
+                  properties:
+                    counterpartProductInstanceId: {not: {}}
+              - if:
+                  properties: {operationType: {const: UNLINK}}
+                  required: [operationType]
+                then:
+                  required: [counterpartProductInstanceId]
+                  properties:
+                    counterpartProductKey: {not: {}}
+                    targetProductInstanceId: {not: {}}
+                    targetEphemeralId: {not: {}}
+              - if:
+                  properties: {operationType: {const: RETARGET}}
+                  required: [operationType]
+                then:
+                  required: [counterpartProductInstanceId]
+                  properties:
+                    counterpartProductKey: {not: {}}
+              - not:
+                  required: [targetProductInstanceId, targetEphemeralId]
+          else:
+            properties:
+              operationType: {enum: [LINK, UNLINK, MODIFY]}
+              side: {const: FROM}
+              counterpartProductInstanceId: {not: {}}
+              targetProductInstanceId: {not: {}}
+              targetEphemeralId: {not: {}}
+            allOf:
+              - if:
+                  properties: {operationType: {const: LINK}}
+                  required: [operationType]
+                then:
+                  required: [counterpartProductKey, configuration]
+              - if:
+                  properties: {operationType: {const: UNLINK}}
+                  required: [operationType]
+                then:
+                  properties:
+                    counterpartProductKey: {not: {}}
+                    linkAttributes: {not: {}}
+                    configuration: {not: {}}
+              - if:
+                  properties: {operationType: {const: MODIFY}}
+                  required: [operationType]
+                then:
+                  anyOf:
+                    - required: [linkAttributes]
+                    - required: [configuration]
+                  properties:
+                    counterpartProductKey: {not: {}}
+      properties:
+        operationType:
+          type: string
+          enum: [LINK, UNLINK, RETARGET, MODIFY]
+        side:
+          type: string
+          enum: [FROM, TO]
+        counterpartProductInstanceId:
+          type: string
+          format: uuid
+        counterpartProductKey:
+          allOf:
+            - $ref: '#/components/schemas/ProductKey'
+        targetProductInstanceId:
+          type: string
+          format: uuid
+        targetEphemeralId:
+          type: string
+          format: uuid
+        counterpartConfigurationId:
+          type: string
+          format: uuid
+        linkAttributes:
+          type: object
+          additionalProperties: true
+        configuration: {$ref: '#/components/schemas/LinkConfiguration'}
+    AnsweredRelation:
+      type: object
+      required: [counterpartProductKey, side, productInstanceIds]
+      unevaluatedProperties: false
+      properties:
+        counterpartProductKey: {$ref: '#/components/schemas/ProductKey'}
+        side:
+          type: string
+          enum: [FROM, TO]
+        productInstanceIds:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items: {type: string, format: uuid}
+    ResolvedProduct:
+      type: object
+      required: [ephemeralId, productKey, nodeVersionId]
+      properties:
+        ephemeralId:
+          type: string
+          format: uuid
+        productKey: {$ref: '#/components/schemas/ProductKey'}
+        productName: {type: string}
+        nodeVersionId: {type: string, format: uuid}
+        quantity: {type: integer, minimum: 1}
+        isFromRequest:
+          type: boolean
+        quantityRequired:
+          type: integer
+          minimum: 0
+        quantityToCreate:
+          type: integer
+          minimum: 0
+        edges:
+          type: array
+          items:
+            type: object
+            required: [counterpartEphemeralId, side, edgeId, role]
+            properties:
+              counterpartEphemeralId: {type: string, format: uuid}
+              side: {$ref: '#/components/schemas/LinkSide'}
+              edgeId:
+                type: string
+                format: uuid
+              role: {$ref: '#/components/schemas/LinkRole'}
+    LinkSide:
+      type: string
+      enum: [FROM, TO]
+    LinkRole:
+      type: string
+      enum: [PARENT, CHILD, NONE]
+    OpenAttribute:
+      type: object
+      required: [ephemeralId, attributeKey]
+      properties:
+        ephemeralId: {type: string, format: uuid}
+        attributeKey:
+          type: string
+        mergedWithEphemeralIds:
+          type: array
+          items: {type: string, format: uuid}
+        displayName: {type: string}
+        isMandatory:
+          type: boolean
+        isPriceDefining: {type: boolean}
+        permittedValues:
+          type: array
+          items: {type: string}
+        valueMin: {type: number}
+        valueMax: {type: number}
+        maxLength:
+          type: integer
+        isDisabled:
+          type: boolean
+          default: false
+        disabledByAttributeKeys:
+          type: array
+          items: {type: string}
+    ResolvedAttribute:
+      type: object
+      required: [ephemeralId, attributeKey, value]
+      properties:
+        ephemeralId: {type: string, format: uuid}
+        attributeKey: {type: string}
+        displayName: {type: string}
+        value: {}
+        isEditable:
+          type: boolean
+        permittedValues:
+          type: array
+          items: {type: string}
+        maxLength:
+          type: integer
+        resolvedBy:
+          type: string
+          enum: [PRESET, CALLER_INPUT, PROMPT, DEFAULT, NARROWED_TO_SINGLE, EDGE_BINDING, DEPENDENCY, DERIVED]
+    ProductAttributeValue:
+      type: object
+      required: [attributeKey, value]
+      unevaluatedProperties: false
+      properties:
+        attributeKey:
+          type: string
+          maxLength: 150
+        value: {}
+    KeyedAttributeValue:
+      type: object
+      required: [ephemeralId, attributeKey, value]
+      unevaluatedProperties: false
+      properties:
+        ephemeralId: {type: string, format: uuid}
+        attributeKey: {type: string}
+        value: {}
+    SuppliedAttributeValue:
+      type: object
+      required: [ephemeralId, attributeKey, mode]
+      unevaluatedProperties: false
+      properties:
+        ephemeralId:
+          type: string
+          format: uuid
+        attributeKey:
+          type: string
+          maxLength: 150
+        valueType:
+          type: string
+          maxLength: 50
+        mode:
+          $ref: '#/components/schemas/AttributeValueMode'
+        value: {}
+        options:
+          type: array
+          minItems: 1
+          maxItems: 200
+          items: {$ref: '#/components/schemas/SuppliedAttributeOption'}
+        isFromPreset:
+          type: boolean
+          default: false
+      allOf:
+        - if:
+            properties: {mode: {const: FIXED}}
+            required: [mode]
+          then:
+            required: [value]
+            properties:
+              options: {not: {}}
+        - if:
+            properties: {mode: {const: OFFERED}}
+            required: [mode]
+          then:
+            required: [options]
+            properties:
+              value: {not: {}}
+    SuppliedAttributeOption:
+      type: object
+      required: [value]
+      unevaluatedProperties: false
+      properties:
+        valuePath:
+          type: string
+          maxLength: 150
+        value: {}
+    AttributeValueMode:
+      type: string
+      enum: [FIXED, OFFERED]
+    LimitVerdict:
+      type: object
+      required: [isWithinLimits]
+      properties:
+        isWithinLimits: {type: boolean}
+        breaches:
+          type: array
+          items: {$ref: '#/components/schemas/LimitHeadroom'}
+    AttributeResolutionRequest:
+      type: object
+      required: [products, answeredAttributes]
+      unevaluatedProperties: false
+      properties:
+        products:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [ephemeralId, productKey]
+            unevaluatedProperties: false
+            properties:
+              ephemeralId:
+                type: string
+                format: uuid
+              productKey: {$ref: '#/components/schemas/ProductKey'}
+              quantity:
+                type: integer
+                minimum: 1
+                default: 1
+              operationType:
+                type: string
+                enum: [RESIZE, CLONE, UPDATE]
+              productInstanceId:
+                type: string
+                format: uuid
+              attributes:
+                type: array
+                items: {$ref: '#/components/schemas/ProductAttributeValue'}
+        answeredAttributes:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [attributeKey, value]
+            properties:
+              attributeKey: {type: string}
+              value: {}
+              ephemeralIds:
+                type: array
+                items: {type: string, format: uuid}
+    AttributeResolution:
+      type: object
+      required: [products, openAttributes, resolvedByUserAttributes, autoResolvedAttributes]
+      properties:
+        products:
+          type: array
+          items: {$ref: '#/components/schemas/ResolvedProduct'}
+        openAttributes:
+          type: array
+          items: {$ref: '#/components/schemas/OpenAttribute'}
+        resolvedByUserAttributes:
+          type: array
+          items: {$ref: '#/components/schemas/ResolvedAttribute'}
+        autoResolvedAttributes:
+          type: array
+          items: {$ref: '#/components/schemas/ResolvedAttribute'}
+        dependencyEffects:
+          type: array
+          items:
+            type: object
+            properties:
+              ephemeralId: {type: string, format: uuid}
+              productKey: {$ref: '#/components/schemas/ProductKey'}
+              attributeKey: {type: string}
+              permittedValues:
+                type: array
+                items: {type: string}
+        limitVerdict:
+          $ref: '#/components/schemas/LimitVerdict'
+        moneyVerdict:
+          $ref: '#/components/schemas/MoneyLimitVerdict'
+    PrerequisiteResolutionRequest:
+      type: object
+      required: [products]
+      unevaluatedProperties: false
+      properties:
+        products:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [ephemeralId, productKey]
+            unevaluatedProperties: false
+            properties:
+              ephemeralId: {type: string, format: uuid}
+              productKey: {$ref: '#/components/schemas/ProductKey'}
+              attributes:
+                type: array
+                items: {$ref: '#/components/schemas/ProductAttributeValue'}
+              networkProductInstanceId:
+                type: string
+                format: uuid
+        answeredRelations:
+          type: array
+          items: {$ref: '#/components/schemas/PrerequisiteAnswer'}
+    PrerequisiteAnswer:
+      type: object
+      required: [ephemeralId, counterpartProductKey, side, productInstanceIds]
+      unevaluatedProperties: false
+      properties:
+        ephemeralId:
+          type: string
+          format: uuid
+        counterpartProductKey: {$ref: '#/components/schemas/ProductKey'}
+        side: {$ref: '#/components/schemas/LinkSide'}
+        productInstanceIds:
+          type: array
+          minItems: 1
+          items: {type: string, format: uuid}
+    PrerequisiteQuestion:
+      type: object
+      required: [ephemeralId, counterpartProductKey, side, reason, needed, candidates]
+      properties:
+        ephemeralId:
+          type: string
+          format: uuid
+        counterpartProductKey: {$ref: '#/components/schemas/ProductKey'}
+        side: {$ref: '#/components/schemas/LinkSide'}
+        reason:
+          type: string
+          enum: [REQUIRED_COUNTERPART_MISSING, SELECTION_REQUIRED]
+        needed:
+          type: integer
+          minimum: 1
+        candidates:
+          type: array
+          items:
+            type: object
+            required: [productInstanceId]
+            properties:
+              productInstanceId: {type: string, format: uuid}
+              name: {type: string}
+    PrerequisiteResolution:
+      type: object
+      required: [prerequisites]
+      properties:
+        prerequisites:
+          type: array
+          items: {$ref: '#/components/schemas/PrerequisiteProduct'}
+        addedProducts:
+          allOf:
+            - $ref: '#/components/schemas/ConfigurationResolution'
+        openRelations:
+          type: array
+          items: {$ref: '#/components/schemas/PrerequisiteQuestion'}
+    PrerequisiteProduct:
+      type: object
+      required: [productKey, dependentEphemeralIds, matchedAttributes, satisfiedBy]
+      properties:
+        productKey: {$ref: '#/components/schemas/ProductKey'}
+        productName: {type: string}
+        nodeVersionId: {type: string, format: uuid}
+        dependentEphemeralIds:
+          type: array
+          items: {type: string, format: uuid}
+        dependentLinks:
+          type: array
+          items:
+            type: object
+            required: [dependentEphemeralId, side, edgeId, role]
+            properties:
+              dependentEphemeralId: {type: string, format: uuid}
+              side: {$ref: '#/components/schemas/LinkSide'}
+              edgeId:
+                type: string
+                format: uuid
+              role: {$ref: '#/components/schemas/LinkRole'}
+        depth:
+          type: integer
+          minimum: 1
+        quantityRequired:
+          type: integer
+          minimum: 1
+        matchedAttributes:
+          type: array
+          items: {$ref: '#/components/schemas/ProductAttributeValue'}
+        satisfiedBy:
+          type: string
+          enum: [INVENTORY, ORDER, ADDED, PARTIAL]
+        ephemeralIds:
+          type: array
+          items: {type: string, format: uuid}
+        productInstances:
+          type: array
+          items: {$ref: '#/components/schemas/ProductInstance'}
+    ConfigurationDriftError:
+      allOf:
+        - $ref: '#/components/schemas/Error'
+        - type: object
+          properties:
+            details:
+              type: object
+              required: [reason]
+              allOf:
+                - if:
+                    properties: {reason: {const: ERR_CONFIGURATION_DRIFT}}
+                    required: [reason]
+                  then:
+                    required: [drifts]
+                - if:
+                    properties: {reason: {const: ERR_CLOSURE_UNSATISFIABLE}}
+                    required: [reason]
+                  then:
+                    required: [unsatisfiedEdges]
+              properties:
+                reason:
+                  type: string
+                  enum: [ERR_CONFIGURATION_DRIFT, ERR_CLOSURE_UNSATISFIABLE, ERR_VALIDATION]
+                unsatisfiedEdges:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: object
+                    required: [ephemeralId, requiredProductId, reason]
+                    properties:
+                      ephemeralId: {type: string, format: uuid}
+                      requiredProductId: {type: string, format: uuid}
+                      edgeId:
+                        type: string
+                        format: uuid
+                      side: {$ref: '#/components/schemas/LinkSide'}
+                      quantityMin: {type: integer}
+                      quantityAvailable: {type: integer}
+                      reason:
+                        type: string
+                        enum: [NO_PUBLISHED_VERSION, QUANTITY_MIN_UNMET]
+                presetId:
+                  type: string
+                  format: uuid
+                drifts:
+                  type: array
+                  minItems: 1
+                  items: {$ref: '#/components/schemas/ConfigurationDrift'}
+    ConfigurationDrift:
+      type: object
+      required: [driftKind, message]
+      properties:
+        driftKind:
+          type: string
+          enum: [PRODUCT_ABSENT, ATTRIBUTE_ABSENT, ATTRIBUTE_VALUE_ABSENT, ATTRIBUTE_VALUES_CONTRADICTORY, EDGE_CONSTRAINT_VIOLATED, ATTRIBUTE_DISABLED]
+        ephemeralId: {type: string, format: uuid}
+        productKey: {$ref: '#/components/schemas/ProductKey'}
+        productName: {type: string}
+        nodeVersionId: {type: string, format: uuid}
+        attributeKey:
+          type: string
+        suppliedValue: {}
+        permittedValues:
+          type: array
+          items: {type: string}
+        contradictingAttributeKeys:
+          type: array
+          items:
+            type: object
+            properties:
+              ephemeralId: {type: string, format: uuid}
+              attributeKey: {type: string}
+              suppliedValue: {}
+        isFromPreset:
+          type: boolean
+        message:
+          type: string
+    ProductInstancePage:
+      allOf:
+        - $ref: '#/components/schemas/PaginatedResult'
+        - type: object
+          required: [content, productKeyTotals]
+          properties:
+            content:
+              type: array
+              items: {$ref: '#/components/schemas/ProductInstanceGroup'}
+            filterSchema:
+              type: array
+              items: {$ref: '#/components/schemas/FilterSchemaField'}
+            productKeyTotals:
+              type: array
+              items: {$ref: '#/components/schemas/ProductKeyTotal'}
+            statusTotals:
+              type: array
+              items: {$ref: '#/components/schemas/StatusTotal'}
+    StatusTotal:
+      type: object
+      required: [status, instanceCount]
+      properties:
+        status: {$ref: '#/components/schemas/ProductInstanceStatus'}
+        instanceCount:
+          type: integer
+          format: int64
+          minimum: 1
+    ProductKeyTotal:
+      type: object
+      required: [productKey, instanceCount]
+      properties:
+        productKey:
+          $ref: '#/components/schemas/ProductKey'
+        instanceCount:
+          type: integer
+          format: int64
+          minimum: 0
+    ProductInstanceGroup:
+      type: object
+      required: [productKey, instanceCount, instances]
+      properties:
+        productKey:
+          allOf:
+            - $ref: '#/components/schemas/ProductKey'
+        productName:
+          type: string
+        instanceCount:
+          type: integer
+          minimum: 1
+        instances:
+          type: array
+          items: {$ref: '#/components/schemas/ProductInstance'}
+    ProductInstanceSearchRequest:
+      type: object
+      required: []
+      unevaluatedProperties: false
+      properties:
+        filter:
+          allOf:
+            - $ref: '#/components/schemas/InstanceFilter'
+        sort:
+          type: array
+          maxItems: 5
+          items: {$ref: '#/components/schemas/SearchSort'}
+        pagination:
+          $ref: '#/components/schemas/SearchPagination'
+        includeFilterSchema:
+          type: boolean
+          default: false
+    InstanceFilter:
+      oneOf:
+        - type: object
+          required: [and]
+          unevaluatedProperties: false
+          properties:
+            and:
+              type: array
+              minItems: 1
+              maxItems: 20
+              items: {$ref: '#/components/schemas/InstanceFilter'}
+        - type: object
+          required: [or]
+          unevaluatedProperties: false
+          properties:
+            or:
+              type: array
+              minItems: 1
+              maxItems: 20
+              items: {$ref: '#/components/schemas/InstanceFilter'}
+        - $ref: '#/components/schemas/InstanceFilterCondition'
+    InstanceFilterCondition:
+      type: object
+      required: [field]
+      minProperties: 2
+      maxProperties: 2
+      unevaluatedProperties: false
+      properties:
+        field:
+          type: string
+        eq: {}
+        ne: {}
+        gt: {}
+        lt: {}
+        gte: {}
+        lte: {}
+        like:
+          type: string
+        nlike: {type: string}
+        in:
+          type: array
+          maxItems: 200
+          items: {}
+    SearchSort:
+      type: object
+      required: [field, direction]
+      unevaluatedProperties: false
+      properties:
+        field:
+          type: string
+        direction:
+          type: string
+          enum: [asc, desc]
+    SearchPagination:
+      type: object
+      unevaluatedProperties: false
+      properties:
+        page:
+          type: integer
+          minimum: 0
+          default: 0
+        size:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+    FilterSchemaField:
+      type: object
+      required: [field, displayName, type, operators]
+      unevaluatedProperties: false
+      properties:
+        field:
+          type: string
+        displayName:
+          type: string
+        type:
+          type: string
+          enum: [STRING, NUMBER, BOOLEAN, DATETIME, ENUM, UUID, TAG_MAP]
+        operators:
+          type: array
+          minItems: 1
+          items:
+            type: string
+            enum: [eq, ne, gt, lt, gte, lte, like, nlike, in]
+        isSortable:
+          type: boolean
+        values:
+          type: array
+          maxItems: 500
+          items:
+            oneOf:
+              - type: string
+              - $ref: '#/components/schemas/FilterSchemaTagKey'
+    FilterSchemaTagKey:
+      type: object
+      required: [key, values]
+      unevaluatedProperties: false
+      properties:
+        key:
+          type: string
+        values:
+          type: array
+          maxItems: 500
+          items:
+            type: string
+        keyOnly:
+          type: boolean
+          enum: [true]
+    ProductInstance:
+      type: object
+      required: [productInstanceId, productKey, projectGroupId, nodeVersionId, status, parentLinks]
+      properties:
+        productInstanceId: {type: string, format: uuid}
+        productKey:
+          $ref: '#/components/schemas/ProductKey'
+        productName:
+          type: string
+        nodeVersionId: {type: string, format: uuid}
+        status: {$ref: '#/components/schemas/ProductInstanceStatus'}
+        projectGroupId:
+          type: string
+          format: uuid
+        projectId:
+          type: string
+          format: uuid
+        providerCode:
+          type: string
+        orderId:
+          type: string
+          format: uuid
+        createdAt:
+          type: string
+          format: date-time
+        attributes:
+          type: array
+          items: {$ref: '#/components/schemas/ProductAttributeValue'}
+        currentPrice:
+          allOf:
+            - $ref: '#/components/schemas/CostDelta'
+        totalPrice:
+          $ref: '#/components/schemas/ProductInstanceTotalPrice'
+        parentLinks:
+          type: array
+          items: {$ref: '#/components/schemas/ProductInstanceParentLink'}
+        configurationLinks:
+          type: array
+          items: {$ref: '#/components/schemas/ProductInstanceConfigurationLink'}
+    ProductInstanceTotalPrice:
+      type: object
+      unevaluatedProperties: false
+      properties:
+        currency:
+          type: string
+        totalMonthlyAmount:
+          type: number
+          minimum: 0
+        totalUnpricedReason:
+          type: string
+          enum: [PRICE_UNAVAILABLE, UNIT_UNSUPPORTED, CURRENCY_MIXED, PART_MISSING]
+    ProductInstanceParentLink:
+      type: object
+      required: [parentProductInstanceId, edgeId]
+      unevaluatedProperties: false
+      properties:
+        parentProductInstanceId:
+          type: string
+          format: uuid
+        edgeId:
+          type: string
+          format: uuid
+    ProductInstanceConfigurationLink:
+      unevaluatedProperties: false
+      allOf:
+        - $ref: '#/components/schemas/LinkRef'
+        - type: object
+          required: [counterpartConfigurationId, counterpartProductKey, side, linkAttributes, configuration]
+          properties:
+            placement:
+              type: object
+              additionalProperties: true
+            attributes:
+              type: object
+              additionalProperties: true
+    ProductInstanceStatus:
+      type: string
+      enum: [PLANNED, ACTIVE, BUSY, PAUSED, DEGRADED, DELETING, TERMINATED]
+    LimitCheckRequest:
+      type: object
+      required: [products]
+      unevaluatedProperties: false
+      properties:
+        products:
+          type: array
+          minItems: 1
+          items: {$ref: '#/components/schemas/DemandProduct'}
+    DemandProduct:
+      type: object
+      required: [ephemeralId, productKey, quantity]
+      unevaluatedProperties: false
+      properties:
+        ephemeralId:
+          type: string
+          format: uuid
+        productKey:
+          allOf:
+            - $ref: '#/components/schemas/ProductKey'
+        quantity: {type: integer, minimum: 1}
+        operationType:
+          allOf:
+            - $ref: '#/components/schemas/OperationType'
+        productInstanceId:
+          type: string
+          format: uuid
+        attributes:
+          type: array
+          items: {$ref: '#/components/schemas/ProductAttributeValue'}
+        operationAttributes:
+          type: array
+          items: {$ref: '#/components/schemas/ProductAttributeValue'}
+    LimitCheck:
+      type: object
+      required: [isWithinLimits, headrooms]
+      properties:
+        isWithinLimits: {type: boolean}
+        headrooms:
+          type: array
+          items: {$ref: '#/components/schemas/LimitHeadroom'}
+        isAdvisory:
+          type: boolean
+          const: true
+        moneyVerdict:
+          allOf:
+            - $ref: '#/components/schemas/MoneyLimitVerdict'
+    LimitHeadroom:
+      type: object
+      required: [companyId, limitKey, limitDefinitionId]
+      properties:
+        companyId:
+          type: string
+          format: uuid
+        projectGroupId:
+          type: string
+          format: uuid
+        projectId:
+          type: string
+          format: uuid
+        limitDefinitionId:
+          type: string
+          format: uuid
+        limitKey:
+          type: string
+        limitType:
+          type: string
+          enum: [SUM, MAX, IN, NOT]
+        threshold: {type: number}
+        usageAmount:
+          type: number
+        demandAmount:
+          type: number
+        unitDemands:
+          type: array
+          items: {$ref: '#/components/schemas/LimitUnitDemand'}
+        remainingAmount:
+          type: number
+    LimitUnitDemand:
+      type: object
+      required: [ephemeralId, amount]
+      properties:
+        ephemeralId: {type: string, format: uuid}
+        amount:
+          type: number
+    LimitExceededError:
+      allOf:
+        - $ref: '#/components/schemas/Error'
+        - type: object
+          required: [details]
+          properties:
+            details:
+              type: object
+              required: [reason, breaches]
+              properties:
+                reason: {type: string, const: ERR_LIMIT_EXCEEDED}
+                breaches:
+                  type: array
+                  minItems: 1
+                  items: {$ref: '#/components/schemas/LimitHeadroom'}
+    ProductScopeLevel:
+      type: string
+      enum: [PROJECT_GROUP, PROJECT]
+    PriceRequest:
+      type: object
+      required: [products]
+      unevaluatedProperties: false
+      properties:
+        products:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [ephemeralId, productKey]
+            unevaluatedProperties: false
+            allOf:
+              - if:
+                  required: [productInstanceId]
+                then:
+                  properties:
+                    links:
+                      items:
+                        properties:
+                          counterpartConfigurationId: {not: {}}
+            properties:
+              ephemeralId:
+                type: string
+                format: uuid
+              productKey: {$ref: '#/components/schemas/ProductKey'}
+              quantity: {type: integer, minimum: 1, default: 1}
+              operationType:
+                type: string
+                enum: [CREATE, UPDATE, REPLACE, RESIZE, CLONE, DELETE, RESTORE]
+              productInstanceId:
+                type: string
+                format: uuid
+              reusedProductInstanceIds:
+                type: array
+                items: {type: string, format: uuid}
+              attributes:
+                type: array
+                items: {$ref: '#/components/schemas/ProductAttributeValue'}
+              operationAttributes:
+                type: array
+                items: {$ref: '#/components/schemas/ProductAttributeValue'}
+              parents:
+                type: array
+                maxItems: 100
+                items:
+                  type: object
+                  unevaluatedProperties: false
+                  properties:
+                    parentEphemeralId: {type: string, format: uuid}
+                    parentProductInstanceId: {type: string, format: uuid}
+              links:
+                type: array
+                maxItems: 100
+                items:
+                  allOf:
+                    - $ref: '#/components/schemas/LinkRef'
+                  required: [counterpartConfigurationId]
+        candidates:
+          type: object
+          unevaluatedProperties: false
+          properties:
+            providerCodes:
+              type: array
+              maxItems: 100
+              uniqueItems: true
+              items: {type: string, minLength: 1}
+            locationCodes:
+              type: array
+              maxItems: 500
+              uniqueItems: true
+              items: {type: string, minLength: 1}
+            templateIds:
+              type: array
+              maxItems: 100
+              uniqueItems: true
+              items: {type: integer, minimum: 1}
+            exactShape:
+              type: [boolean, 'null']
+              default: false
+            nearestShape:
+              type: [boolean, 'null']
+              default: false
+            computeTypes:
+              type: [array, 'null']
+              maxItems: 10
+              items: {type: string, minLength: 1}
+            perPlace:
+              type: [integer, 'null']
+              minimum: 1
+              maximum: 10
+              default: 1
+            acceleratorTypes:
+              type: array
+              maxItems: 50
+              items: {type: string, minLength: 1}
+    OrderableProviderList:
+      type: object
+      required: [providers]
+      properties:
+        providers:
+          type: array
+          items: {$ref: '#/components/schemas/OrderableProvider'}
+    OrderableProvider:
+      type: object
+      required: [providerCode, connectorNames, accountRequired]
+      properties:
+        providerCode:
+          type: string
+        connectorNames:
+          type: array
+          minItems: 1
+          items: {type: string}
+        accountRequired:
+          type: boolean
+    PriceResult:
+      type: object
+      required: [currency, lines, variants, keysConsidered]
+      if:
+        properties:
+          lines: {minItems: 1}
+        required: [lines]
+      then:
+        required: [confidence, exchangeRate, totalMonthlyAmount]
+      properties:
+        currency:
+          type: string
+        confidence:
+          type: string
+          enum: [EXACT, ESTIMATED]
+        exchangeRate:
+          type: number
+        rateTimestamp:
+          type: string
+          format: date-time
+        totalMonthlyAmount: {type: number}
+        totalOneOffAmount: {type: number}
+        lines:
+          type: array
+          items:
+            type: object
+            properties:
+              ephemeralId: {type: string, format: uuid}
+              productKey: {$ref: '#/components/schemas/ProductKey'}
+              sku: {type: string}
+              monthlyAmount: {type: number}
+              oneOffAmount: {type: number}
+              reversibilityClass:
+                type: string
+                enum: [REVERSIBLE, RECREATE, DESTRUCTIVE]
+              componentBreakdown:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    componentKey: {type: string}
+                    billingUnit: {type: string}
+                    quantity: {type: number}
+                    unitPrice: {type: number}
+                    subtotal: {type: number}
+              priceSourceUpdatedAt:
+                type: string
+                format: date-time
+              spotBid:
+                type: object
+                required: [hourlyAmount, unit, bidCurrency, minBid]
+                properties:
+                  hourlyAmount:
+                    type: number
+                  unit:
+                    type: string
+                    enum: [HOURS]
+                  bidCurrency:
+                    type: string
+                  minBid:
+                    type: number
+                  maxBid:
+                    type: number
+        variants:
+          type: array
+          items:
+            type: object
+            required: [variantId, providerCode, locationCode, answeredAttributes, chosenConfiguration, divergences]
+            properties:
+              variantId:
+                type: string
+              providerCode:
+                type: string
+              locationCode:
+                type: string
+              totalMonthlyAmount: {type: number}
+              totalOneOffAmount: {type: number}
+              answeredAttributes:
+                type: array
+                items:
+                  type: object
+                  required: [attributeKey, value]
+                  properties:
+                    attributeKey: {type: string}
+                    value: {}
+                    ephemeralIds:
+                      type: array
+                      items: {type: string, format: uuid}
+              chosenConfiguration:
+                type: array
+                items: {$ref: '#/components/schemas/KeyedAttributeValue'}
+              divergences:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    ephemeralId: {type: string, format: uuid}
+                    attributeKey: {type: string}
+                    thisValue: {type: string}
+                    cheapestRowValue: {type: string}
+              unmatchedShapeEphemeralIds:
+                type: array
+                items: {type: string, format: uuid}
+              accelerators:
+                type: array
+                items:
+                  type: object
+                  required: [ephemeralId, displayName]
+                  properties:
+                    ephemeralId: {type: string, format: uuid}
+                    displayName:
+                      type: string
+                    manufacturer:
+                      type: string
+                    gbPerGpu:
+                      type: integer
+              spotBids:
+                type: array
+                items:
+                  type: object
+                  required: [ephemeralId, hourlyAmount, unit, bidCurrency, minBid]
+                  properties:
+                    ephemeralId: {type: string, format: uuid}
+                    hourlyAmount:
+                      type: number
+                    unit:
+                      type: string
+                      enum: [HOURS]
+                    bidCurrency:
+                      type: string
+                    minBid:
+                      type: number
+                    maxBid:
+                      type: number
+        keysConsidered:
+          type: integer
+        excludedKeys:
+          type: array
+          items: {$ref: '#/components/schemas/ExcludedKey'}
+        configurationPrices:
+          type: array
+          minItems: 1
+          items: {$ref: '#/components/schemas/ConfigurationUnitPrice'}
+        configurationTotalUnpricedReason:
+          type: string
+          enum: [INSTANCE_COUNT_DECIDED_AT_RUN_TIME]
+      dependentRequired:
+        configurationPrices: [configurationTotalUnpricedReason]
+        configurationTotalUnpricedReason: [configurationPrices]
+    ConfigurationUnitPrice:
+      type: object
+      required: [ownerEphemeralId, configurationId]
+      unevaluatedProperties: false
+      properties:
+        ownerEphemeralId:
+          type: string
+          format: uuid
+        configurationId:
+          type: string
+          format: uuid
+        productKey:
+          allOf:
+            - $ref: '#/components/schemas/ProductKey'
+        monthlyAmount:
+          type: number
+        oneOffAmount:
+          type: number
+        unpricedReason:
+          type: string
+          enum: [PRODUCT_NOT_OFFERED, NO_COMPATIBLE_COMBINATION, PRICE_DATA_MISSING, PRICE_UNAVAILABLE, RELATIONSHIP_NOT_IN_OWNER_VERSION]
+    ExcludedKey:
+      type: object
+      required: [providerCode, locationCode, ephemeralIds, reason]
+      properties:
+        providerCode:
+          type: string
+        locationCode:
+          type: string
+        ephemeralIds:
+          type: array
+          minItems: 1
+          items: {type: string, format: uuid}
+        reason:
+          type: string
+          enum: [PRODUCT_NOT_OFFERED, NO_COMPATIBLE_COMBINATION, PRICE_DATA_MISSING]
+        unmetAttributes:
+          type: array
+          items: {$ref: '#/components/schemas/KeyedAttributeValue'}
+    ProductPage:
+      allOf:
+        - $ref: '#/components/schemas/PaginatedResult'
+        - type: object
+          required: [content]
+          properties:
+            content:
+              type: array
+              items: {$ref: '#/components/schemas/Product'}
+    ProductKey:
+      type: string
+      maxLength: 150
+    Product:
+      type: object
+      required: [productKey, name, scopeLevels]
+      properties:
+        productKey:
+          $ref: '#/components/schemas/ProductKey'
+        productId:
+          type: string
+          format: uuid
+        name: {type: string}
+        description: {type: string}
+        scopeLevels:
+          type: array
+          minItems: 1
+          items: {$ref: '#/components/schemas/ProductScopeLevel'}
+    ProductDetail:
+      allOf:
+        - $ref: '#/components/schemas/Product'
+        - type: object
+          required: [nodeVersionId, attributes]
+          properties:
+            nodeVersionId:
+              type: string
+              format: uuid
+            attributes:
+              type: array
+              items: {$ref: '#/components/schemas/ProductAttributeDefinition'}
+    ProductAttributeDefinition:
+      type: object
+      required: [attributeKey, valueType, isMandatory]
+      properties:
+        attributeKey:
+          type: string
+          maxLength: 150
+        displayName:
+          type: string
+        description:
+          type: string
+        valueType:
+          type: string
+          maxLength: 50
+        isMandatory:
+          type: boolean
+        isPriceDefining:
+          type: boolean
+        permittedValues:
+          type: array
+          maxItems: 2000
+          items: {$ref: '#/components/schemas/SuppliedAttributeOption'}
+        valueMin:
+          type: number
+        valueMax:
+          type: number
+        maxLength:
+          type: integer
+        defaultValue: {}
+        uiHints:
+          type: object
+          additionalProperties: true
+    AttachableProductPage:
+      allOf:
+        - $ref: '#/components/schemas/PaginatedResult'
+        - type: object
+          required: [content]
+          properties:
+            content:
+              type: array
+              items: {$ref: '#/components/schemas/AttachableProduct'}
+    AttachableProduct:
+      type: object
+      required: [productKey, name, side, edgeId, role, counterpartStates, countMin]
+      properties:
+        productKey:
+          allOf:
+            - $ref: '#/components/schemas/ProductKey'
+        name: {type: string}
+        description: {type: string}
+        side:
+          allOf:
+            - $ref: '#/components/schemas/LinkSide'
+        edgeId:
+          type: string
+          format: uuid
+        role:
+          allOf:
+            - $ref: '#/components/schemas/LinkRole'
+        counterpartStates:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items:
+            type: string
+            enum: [NEW, EXISTING]
+        countMin:
+          type: integer
+          minimum: 0
+        countMax:
+          type: integer
+        remaining:
+          type: integer
+        conditionUndecided:
+          type: boolean
+    AttachmentTargetPage:
+      allOf:
+        - $ref: '#/components/schemas/PaginatedResult'
+        - type: object
+          required: [content]
+          properties:
+            content:
+              type: array
+              items: {$ref: '#/components/schemas/AttachmentTarget'}
+            reason:
+              type: string
+              enum: [NO_RELATIONSHIP_DECLARED]
+            counterpartIn:
+              type: object
+              additionalProperties: {type: array, items: {type: string}}
+    AttachmentTarget:
+      type: object
+      required: [productInstanceId, productKey, status, side, edgeId, role]
+      unevaluatedProperties: false
+      properties:
+        productInstanceId:
+          type: string
+          format: uuid
+        productKey:
+          $ref: '#/components/schemas/ProductKey'
+        productName: {type: string}
+        name:
+          type: string
+        status: {$ref: '#/components/schemas/ProductInstanceStatus'}
+        side:
+          allOf:
+            - $ref: '#/components/schemas/LinkSide'
+        edgeId:
+          type: string
+          format: uuid
+        role:
+          allOf:
+            - $ref: '#/components/schemas/LinkRole'
+        remaining:
+          type: integer
+        attributes:
+          type: array
+          items: {$ref: '#/components/schemas/AttachmentTargetAttribute'}
+        providerCode:
+          type: string
+        instanceAttributes:
+          type: array
+          items: {$ref: '#/components/schemas/ProductAttributeValue'}
+    AttachmentTargetAttribute:
+      type: object
+      required: [attributeKey, value, decides]
+      unevaluatedProperties: false
+      properties:
+        attributeKey:
+          type: string
+          maxLength: 150
+        value: {}
+        decides:
+          type: array
+          uniqueItems: true
+          items:
+            type: string
+            maxLength: 150
+    InstanceOperation:
+      type: object
+      required: [operationType, reversibilityClass, isImmediate, attributes, isEligible]
+      properties:
+        operationType:
+          allOf:
+            - $ref: '#/components/schemas/OperationType'
+        isImmediate:
+          type: boolean
+        requiresStop:
+          type: boolean
+        reversibilityClass:
+          type: string
+          enum: [REVERSIBLE, RECREATE, DESTRUCTIVE]
+        attributes:
+          type: array
+          items: {$ref: '#/components/schemas/OperationAttributeDefinition'}
+        isEligible:
+          type: boolean
+        ineligibilityReason:
+          type: string
+          enum: [WRONG_PRODUCT_STATE, UNSETTLED_STATUS, STATE_UNKNOWN, AVAILABILITY_CONDITION_UNMET]
+        requiredProductState:
+          type: string
+    LinkOperationStop:
+      type: object
+      properties:
+        requiresStop:
+          type: boolean
+    InstanceLink:
+      type: object
+      required: [counterpartProductInstanceId, counterpartProductKey, side]
+      properties:
+        counterpartProductInstanceId:
+          type: string
+          format: uuid
+        counterpartProductKey: {$ref: '#/components/schemas/ProductKey'}
+        side:
+          type: string
+          enum: [FROM, TO]
+        relationName:
+          type: string
+        unlink:
+          allOf:
+            - $ref: '#/components/schemas/LinkOperationStop'
+        retarget:
+          allOf:
+            - $ref: '#/components/schemas/LinkOperationStop'
+    LinkableRelation:
+      type: object
+      required: [counterpartProductKey, side]
+      allOf:
+        - $ref: '#/components/schemas/LinkOperationStop'
+      properties:
+        counterpartProductKey: {$ref: '#/components/schemas/ProductKey'}
+        side:
+          type: string
+          enum: [FROM, TO]
+        relationName:
+          type: string
+    OperationAttributeDefinition:
+      type: object
+      required: [attributeKey, isMandatory]
+      properties:
+        attributeKey: {type: string}
+        displayName: {type: string}
+        isMandatory: {type: boolean}
+        permittedValues:
+          type: array
+          items: {type: string}
+        defaultValue: {type: string}
+        valueMin: {type: number}
+        valueMax: {type: number}
+    PlanFromProductsRequest:
+      type: object
+      required: [name]
+      unevaluatedProperties: false
+      oneOf:
+        - required: [products]
+          properties:
+            sourceOrderId: {not: {}}
+        - required: [sourceOrderId]
+          properties:
+            products: {not: {}}
+            presetId: {not: {}}
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+          pattern: '\S'
+        description:
+          type: string
+          maxLength: 1000
+        presetId:
+          type: string
+          format: uuid
+        products:
+          type: array
+          minItems: 1
+          items: {$ref: '#/components/schemas/PlanProductWrite'}
+        sourceOrderId:
+          type: string
+          format: uuid
+    DeploymentPlanCheckRequest:
+      type: object
+      required: [name, products]
+      unevaluatedProperties: false
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+          pattern: '\S'
+        description:
+          type: string
+          maxLength: 1000
+        presetId:
+          type: string
+          format: uuid
+        products:
+          type: array
+          minItems: 1
+          items: {$ref: '#/components/schemas/PlanProductWrite'}
+    DeploymentPlanReplaceRequest:
+      type: object
+      required: [products, expectedVersionNo]
+      unevaluatedProperties: false
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+          pattern: '\S'
+        description:
+          type: string
+          maxLength: 1000
+        expectedVersionNo:
+          type: integer
+          minimum: 1
+        products:
+          type: array
+          minItems: 1
+          items: {$ref: '#/components/schemas/PlanProductWrite'}
+    PlanProductWrite:
+      type: object
+      required: [ephemeralId, productKey]
+      unevaluatedProperties: false
+      allOf:
+        - if:
+            required: [linkOperations]
+          then:
+            required: [productInstanceId]
+            properties:
+              operationType: {not: {}}
+              linkOperations:
+                items:
+                  if:
+                    properties: {operationType: {enum: [LINK, RETARGET]}}
+                    required: [operationType]
+                    not: {required: [counterpartConfigurationId]}
+                  then:
+                    required: [targetProductInstanceId]
+          else:
+            properties:
+              answeredRelations: {not: {}}
+      properties:
+        ephemeralId:
+          type: string
+          format: uuid
+        productKey: {$ref: '#/components/schemas/ProductKey'}
+        quantity: {type: integer, minimum: 1, default: 1}
+        operationType:
+          $ref: '#/components/schemas/StageableOperationType'
+        productInstanceId:
+          type: string
+          format: uuid
+        origin:
+          type: string
+          enum: [REQUESTED, USER_ADDED]
+        attributes:
+          type: array
+          items: {$ref: '#/components/schemas/PlanAttributeValueWrite'}
+        operationAttributes:
+          type: array
+          items: {$ref: '#/components/schemas/PlanAttributeValueWrite'}
+        links:
+          type: array
+          items: {$ref: '#/components/schemas/PlanLinkWrite'}
+        linkOperations:
+          type: array
+          minItems: 1
+          items: {$ref: '#/components/schemas/LinkOperation'}
+        answeredRelations:
+          type: array
+          items: {$ref: '#/components/schemas/AnsweredRelation'}
+    PlanProduct:
+      type: object
+      required: [ephemeralId, productKey]
+      properties:
+        ephemeralId:
+          type: string
+          format: uuid
+        productKey: {$ref: '#/components/schemas/ProductKey'}
+        productName: {type: string}
+        providerCode:
+          type: string
+        builtOnNodeVersionId:
+          type: string
+          format: uuid
+        quantity: {type: integer, minimum: 1, default: 1}
+        operationType:
+          allOf:
+            - $ref: '#/components/schemas/OperationType'
+        productInstanceId:
+          type: string
+          format: uuid
+        origin:
+          type: string
+          enum: [REQUESTED, CLOSURE, PREREQUISITE, USER_ADDED, AUTO_PEERING]
+        attributes:
+          type: array
+          items: {$ref: '#/components/schemas/PlanAttributeValue'}
+        operationAttributes:
+          type: array
+          items: {$ref: '#/components/schemas/PlanAttributeValue'}
+        links:
+          type: array
+          items: {$ref: '#/components/schemas/PlanLink'}
+        linkOperations:
+          type: array
+          items: {$ref: '#/components/schemas/LinkOperation'}
+        answeredRelations:
+          type: array
+          items: {$ref: '#/components/schemas/AnsweredRelation'}
+    StageableOperationType:
+      type: string
+      enum: [CREATE, DELETE, RESIZE, CLONE]
+    PlanAttributeValueWrite:
+      type: object
+      required: [attributeKey, value]
+      unevaluatedProperties: false
+      properties:
+        attributeKey: {type: string}
+        value: {}
+        decidedBy:
+          type: string
+          enum: [CALLER_INPUT, PROMPT]
+          default: CALLER_INPUT
+    PlanAttributeValue:
+      type: object
+      required: [attributeKey, value, decidedBy]
+      properties:
+        attributeKey: {type: string}
+        value: {}
+        decidedBy:
+          type: string
+          enum: [CALLER_INPUT, PROMPT]
+    LinkRef:
+      type: object
+      required: [side]
+      oneOf:
+        - required: [counterpartEphemeralId]
+          properties:
+            counterpartProductInstanceId: {not: {}}
+            counterpartConfigurationId: {not: {}}
+            counterpartProductKey: {not: {}}
+            linkAttributes: {not: {}}
+            configuration: {not: {}}
+        - required: [counterpartProductInstanceId]
+          properties:
+            counterpartEphemeralId: {not: {}}
+            counterpartConfigurationId: {not: {}}
+            counterpartProductKey: {not: {}}
+            linkAttributes: {not: {}}
+            configuration: {not: {}}
+        - required: [counterpartConfigurationId, counterpartProductKey, configuration]
+          properties:
+            counterpartEphemeralId: {not: {}}
+            counterpartProductInstanceId: {not: {}}
+            side: {const: FROM}
+      properties:
+        counterpartEphemeralId:
+          type: string
+          format: uuid
+        counterpartProductInstanceId:
+          type: string
+          format: uuid
+        counterpartConfigurationId:
+          type: string
+          format: uuid
+        counterpartProductKey:
+          allOf:
+            - $ref: '#/components/schemas/ProductKey'
+        side: {$ref: '#/components/schemas/LinkSide'}
+        linkAttributes:
+          type: object
+          additionalProperties: true
+        configuration: {$ref: '#/components/schemas/LinkConfiguration'}
+    LinkConfiguration:
+      type: object
+      unevaluatedProperties: false
+      properties:
+        attributes:
+          type: object
+          additionalProperties: true
+        parts:
+          type: object
+          additionalProperties:
+            type: array
+            items: {type: object, additionalProperties: true}
+        uses:
+          type: object
+          additionalProperties:
+            type: array
+            items: {type: string, format: uuid}
+    PlanLinkWrite:
+      unevaluatedProperties: false
+      allOf:
+        - $ref: '#/components/schemas/LinkRef'
+        - type: object
+          properties:
+            isUserAttached:
+              type: boolean
+              default: false
+    PlanLink:
+      allOf:
+        - $ref: '#/components/schemas/LinkRef'
+        - type: object
+          required: [role, linkOrigin]
+          properties:
+            edgeId:
+              type: string
+              format: uuid
+            role: {$ref: '#/components/schemas/LinkRole'}
+            linkOrigin:
+              type: string
+              enum: [CLOSURE_EDGE, MATCHED_PREREQUISITE, USER_ATTACHED]
+    DeploymentPlanSummaryPage:
+      allOf:
+        - $ref: '#/components/schemas/PaginatedResult'
+        - type: object
+          properties:
+            content:
+              type: array
+              items: {$ref: '#/components/schemas/DeploymentPlanSummary'}
+    DeploymentPlanSummary:
+      type: object
+      required: [planId, name, projectGroupId, productCount, versionNo, updatedAt]
+      properties:
+        planId: {type: string, format: uuid}
+        name: {type: string}
+        description: {type: string}
+        projectGroupId:
+          type: string
+          format: uuid
+        projectId:
+          type: string
+          format: uuid
+        projectGroupName:
+          type: string
+        projectName:
+          type: string
+        productCount:
+          type: integer
+        presetId:
+          type: string
+          format: uuid
+        versionNo: {type: integer}
+        createdAt: {type: string, format: date-time}
+        updatedAt: {type: string, format: date-time}
+        createdBy:
+          allOf: [{$ref: '#/components/schemas/PlanAuthor'}]
+        updatedBy:
+          allOf: [{$ref: '#/components/schemas/PlanAuthor'}]
+        lastPrice:
+          $ref: '#/components/schemas/PlanLastPrice'
+    PlanAuthor:
+      type: object
+      required: [userUid]
+      properties:
+        userUid: {type: string}
+    PlanLastPrice:
+      type: object
+      required: [monthlyAmount, currency, confidence, pricedAt]
+      properties:
+        monthlyAmount: {type: number}
+        currency:
+          type: string
+        confidence:
+          type: string
+          enum: [EXACT, ESTIMATED]
+        pricedAt:
+          type: string
+          format: date-time
+    DeploymentListPage:
+      allOf:
+        - $ref: '#/components/schemas/PaginatedResult'
+        - type: object
+          required: [counts]
+          properties:
+            content:
+              type: array
+              items: {$ref: '#/components/schemas/DeploymentListItem'}
+            counts:
+              $ref: '#/components/schemas/DeploymentCounts'
+    DeploymentCounts:
+      type: object
+      required: [all, plan, deploying, done, attention]
+      properties:
+        all: {type: integer, minimum: 0}
+        plan: {type: integer, minimum: 0}
+        deploying: {type: integer, minimum: 0}
+        done: {type: integer, minimum: 0}
+        attention: {type: integer, minimum: 0}
+    DeploymentListItem:
+      type: object
+      required: [kind, id, stage, createdAt, resources]
+      properties:
+        kind:
+          type: string
+          enum: [PLAN, ORDER]
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        stage:
+          type: string
+          enum: [PLAN, DEPLOYING, DONE, ATTENTION]
+        source:
+          type: string
+          enum: [PLAN, INVENTORY, SCHEDULE, REMEDIATION, API]
+        createdBy:
+          $ref: '#/components/schemas/DeploymentCreator'
+        createdAt: {type: string, format: date-time}
+        updatedAt: {type: string, format: date-time}
+        resources:
+          type: array
+          items: {$ref: '#/components/schemas/DeploymentResourceCount'}
+        price:
+          $ref: '#/components/schemas/DeploymentPrice'
+        plan:
+          $ref: '#/components/schemas/DeploymentPlanFacts'
+        order:
+          $ref: '#/components/schemas/DeploymentOrderFacts'
+      oneOf:
+        - required: [plan]
+          not: {required: [order]}
+          properties:
+            kind: {const: PLAN}
+        - required: [order]
+          not: {required: [plan]}
+          properties:
+            kind: {const: ORDER}
+    DeploymentCreator:
+      type: object
+      required: [userUid]
+      properties:
+        userUid: {type: string}
+    DeploymentResourceCount:
+      type: object
+      required: [productKey, count]
+      properties:
+        productKey: {type: string}
+        count: {type: integer, minimum: 1}
+    DeploymentPrice:
+      type: object
+      required: [kind, monthlyAmount, currency]
+      properties:
+        kind:
+          type: string
+          enum: [ESTIMATE, AT_LAUNCH]
+        monthlyAmount: {type: number}
+        currency: {type: string}
+        pricedAt:
+          type: string
+          format: date-time
+    DeploymentPlanFacts:
+      type: object
+      required: [versionNo, productCount]
+      properties:
+        versionNo: {type: integer}
+        productCount:
+          type: integer
+        isExecutable:
+          type: boolean
+        blockerCount:
+          type: integer
+    DeploymentOrderFacts:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+        statusReason:
+          type: string
+        orderType:
+          type: string
+        progress:
+          type: object
+          required: [done, total]
+          properties:
+            done: {type: integer, minimum: 0}
+            total: {type: integer, minimum: 0}
+        deploymentPlanId:
+          type: string
+          format: uuid
+        scheduleOrigin:
+          type: object
+          required: [scheduleId]
+          properties:
+            scheduleId: {type: string, format: uuid}
+            scheduleName: {type: string}
+        finishedAt:
+          type: string
+          format: date-time
+    DeploymentPlan:
+      allOf:
+        - $ref: '#/components/schemas/DeploymentPlanSummary'
+        - type: object
+          required: [products, isExecutable, repairs]
+          properties:
+            products:
+              type: array
+              items: {$ref: '#/components/schemas/PlanProduct'}
+            autoPeeringRefusals:
+              type: array
+              items: {$ref: '#/components/schemas/PlanPeeringRefusal'}
+            isExecutable:
+              type: boolean
+            repairs:
+              type: array
+              items: {$ref: '#/components/schemas/PlanRepair'}
+            blockers:
+              type: array
+              items: {$ref: '#/components/schemas/PlanBlocker'}
+            projectionToken:
+              type: string
+            openAttributes:
+              type: array
+              items: {$ref: '#/components/schemas/OpenAttribute'}
+            resolvedByUserAttributes:
+              type: array
+              items: {$ref: '#/components/schemas/ResolvedAttribute'}
+            autoResolvedAttributes:
+              type: array
+              items: {$ref: '#/components/schemas/ResolvedAttribute'}
+            projection:
+              $ref: '#/components/schemas/DeploymentPlanProjection'
+            moneyVerdict:
+              allOf:
+                - $ref: '#/components/schemas/MoneyLimitVerdict'
+      if:
+        properties: {isExecutable: {const: false}}
+        required: [isExecutable]
+      then:
+        properties:
+          blockers:
+            minItems: 1
+        required: [blockers]
+      else:
+        properties:
+          blockers: {maxItems: 0}
+        required: [projection, projectionToken]
+    DeploymentPlanCheck:
+      type: object
+      required: [name, projectGroupId, productCount, products, isExecutable, repairs, blockers, openAttributes, resolvedByUserAttributes, autoResolvedAttributes]
+      properties:
+        name: {type: string}
+        description: {type: string}
+        projectGroupId: {type: string, format: uuid}
+        projectId:
+          type: string
+          format: uuid
+        productCount: {type: integer}
+        presetId: {type: string, format: uuid}
+        products:
+          type: array
+          items: {$ref: '#/components/schemas/PlanProduct'}
+        isExecutable:
+          type: boolean
+        repairs:
+          type: array
+          items: {$ref: '#/components/schemas/PlanRepair'}
+        blockers:
+          type: array
+          items: {$ref: '#/components/schemas/PlanBlocker'}
+        openAttributes:
+          type: array
+          items: {$ref: '#/components/schemas/OpenAttribute'}
+        resolvedByUserAttributes:
+          type: array
+          items: {$ref: '#/components/schemas/ResolvedAttribute'}
+        autoResolvedAttributes:
+          type: array
+          items: {$ref: '#/components/schemas/ResolvedAttribute'}
+        projection:
+          $ref: '#/components/schemas/DeploymentPlanProjection'
+        moneyVerdict:
+          allOf:
+            - $ref: '#/components/schemas/MoneyLimitVerdict'
+        autoPeeringRefusals:
+          type: array
+          items: {$ref: '#/components/schemas/PlanPeeringRefusal'}
+    DeploymentPlanProjection:
+      type: object
+      properties:
+        operations:
+          type: array
+          items: {$ref: '#/components/schemas/PlanOperation'}
+        costDelta:
+          allOf:
+            - $ref: '#/components/schemas/CostDelta'
+        blastRadius:
+          type: object
+          properties:
+            affectedProductInstanceIds:
+              type: array
+              items: {type: string, format: uuid}
+            affectedInstanceCount: {type: integer}
+            productsToRetire:
+              type: array
+              items:
+                type: object
+                required: [productInstanceId, deletionReason]
+                properties:
+                  productInstanceId: {type: string, format: uuid}
+                  deleteResourceInstanceIds:
+                    type: array
+                    items: {type: string, format: uuid}
+                  deletionReason:
+                    type: string
+                  instanceEdgeId:
+                    type: string
+                    format: uuid
+                  byProductInstanceId:
+                    type: string
+                    format: uuid
+            productsToKeep:
+              type: array
+              items:
+                type: object
+                required: [productInstanceId, reason, instanceEdgeId, byProductInstanceId]
+                properties:
+                  productInstanceId: {type: string, format: uuid}
+                  reason:
+                    type: string
+                  instanceEdgeId:
+                    type: string
+                    format: uuid
+                  byProductInstanceId:
+                    type: string
+                    format: uuid
+            deletionRefusal:
+              type: string
+            deletionUnknown:
+              type: boolean
+            resources:
+              type: array
+              items:
+                type: object
+                required: [productKey, operationType]
+                properties:
+                  productKey: {$ref: '#/components/schemas/ProductKey'}
+                  productName: {type: string}
+                  operationType:
+                    allOf:
+                      - $ref: '#/components/schemas/OperationType'
+                  productInstanceId:
+                    type: string
+                    format: uuid
+                  causedByEphemeralId:
+                    type: string
+                    format: uuid
+        limitVerdict:
+          allOf:
+            - $ref: '#/components/schemas/LimitVerdict'
+        warnings:
+          type: array
+          items: {$ref: '#/components/schemas/PlanWarning'}
+    PlanWarning:
+      type: object
+      required: [reason]
+      properties:
+        reason:
+          type: string
+        ephemeralId: {type: string, format: uuid}
+        productInstanceId:
+          type: string
+          format: uuid
+        productKey: {$ref: '#/components/schemas/ProductKey'}
+        detail:
+          type: string
+    PlanPeeringRefusal:
+      type: object
+      required: [reason, vpcs, message]
+      properties:
+        reason:
+          type: string
+          enum: [PEERING_REFUSED_CAPABILITY, PEERING_REFUSED_NOT_ACTIVE, PEERING_REFUSED_ACCOUNT_MISMATCH, PEERING_REFUSED_OVERLAP, PEERING_REFUSED_CAP]
+        vpcs:
+          type: array
+          minItems: 2
+          maxItems: 2
+          items: {$ref: '#/components/schemas/PlanPeeringVpc'}
+        message: {type: string}
+    PlanPeeringVpc:
+      type: object
+      properties:
+        ephemeralId: {type: string, format: uuid}
+        productInstanceId: {type: string, format: uuid}
+    PlanRepair:
+      type: object
+      required: [repairKind, message]
+      properties:
+        repairKind:
+          type: string
+          enum: [VERSION_REBASED, ATTRIBUTE_DEFAULTED, ATTRIBUTE_DISCARDED, CLOSURE_MEMBER_ADDED, CLOSURE_MEMBER_REMOVED, LINK_REMATCHED, PREREQUISITE_INSERTED, LINK_OPERATIONS_RESETTLED, ORDER_INSTANCE_UNAVAILABLE]
+        ephemeralId: {type: string, format: uuid}
+        productKey: {$ref: '#/components/schemas/ProductKey'}
+        productName: {type: string}
+        productInstanceId:
+          type: string
+          format: uuid
+        attributeKey: {type: string}
+        fromValue: {}
+        toValue: {}
+        message:
+          type: string
+    BindingEndpoint:
+      type: object
+      required: [ephemeralId, attributeKey]
+      properties:
+        ephemeralId: {type: string, format: uuid}
+        attributeKey: {type: string}
+        occurrence:
+          type: integer
+          format: int32
+          minimum: 1
+        suppliedValue: {}
+    PlanBlocker:
+      type: object
+      required: [blockerKind, message]
+      properties:
+        blockerKind:
+          type: string
+          enum: [PRODUCT_ABSENT, CATALOG_REFUSED, CATALOG_BUNDLE_REFUSED, ADMISSION_REFUSED, PRODUCT_ROUTE_RESTRICTED, ATTRIBUTE_PLATFORM_ASSIGNED, ATTRIBUTE_ABSENT, ATTRIBUTE_VALUE_ABSENT, ATTRIBUTE_VALUES_CONTRADICTORY, ATTRIBUTE_UNANSWERED, ATTRIBUTE_DISABLED, EDGE_CONSTRAINT_VIOLATED, PREREQUISITE_UNSATISFIABLE, TARGET_INSTANCE_ABSENT, RELATION_ANSWER_INVALID, RELATION_UNANSWERED, LINK_OPERATION_UNSATISFIABLE, CONNECTIVITY_CENTER_NETWORK_MISMATCH, CONNECTION_NETWORK_UNRESOLVED, CONNECTION_VPC_ALREADY_CONNECTED, PROVIDER_CANNOT_PERFORM, DOWNTIME_UNDECLARED, LIMIT_EXCEEDED, LIMIT_NOT_CONFIGURED, OUTSIDE_GRANT, PRICE_UNAVAILABLE, ADDRESS_RANGE_TAKEN, ADDRESS_RANGE_DOES_NOT_FIT, ADDRESS_RANGE_CHECK_UNAVAILABLE, DELETE_POLICY_VIOLATION]
+        isStructural:
+          type: boolean
+        ephemeralId: {type: string, format: uuid}
+        productKey: {$ref: '#/components/schemas/ProductKey'}
+        productName: {type: string}
+        requiredProductKey:
+          $ref: '#/components/schemas/ProductKey'
+        requiredProductName:
+          type: string
+        productInstanceId:
+          type: string
+          format: uuid
+        counterpartProductInstanceId:
+          type: string
+          format: uuid
+        side:
+          allOf:
+            - $ref: '#/components/schemas/LinkSide'
+        relationReason:
+          type: string
+          enum: [LINK_NOT_LIVE]
+        attributeKey: {type: string}
+        suppliedValue: {}
+        permittedValues:
+          type: array
+          items: {type: string}
+        contradictingAttributeKeys:
+          type: array
+          items:
+            $ref: '#/components/schemas/BindingEndpoint'
+        occurrence:
+          type: integer
+          format: int32
+          minimum: 1
+        requiredCapability:
+          type: string
+        isFromPreset:
+          type: boolean
+        message: {type: string}
+        refusalCode:
+          type: string
+        rule:
+          type: string
+        deletedProductInstanceId:
+          type: string
+          format: uuid
+        holderProductInstanceId:
+          type: string
+          format: uuid
+        instanceEdgeId:
+          type: string
+          format: uuid
+        deletedResourceInstanceId:
+          type: string
+          format: uuid
+        holderResourceInstanceId:
+          type: string
+          format: uuid
+    PlanOperation:
+      type: object
+      required: [sequence, ephemeralId, operationType, reversibilityClass]
+      properties:
+        sequence: {type: integer, minimum: 1}
+        ephemeralId: {type: string, format: uuid}
+        productInstanceId: {type: string, format: uuid}
+        productKey: {$ref: '#/components/schemas/ProductKey'}
+        productName: {type: string}
+        operationType: {$ref: '#/components/schemas/OperationType'}
+        reversibilityClass:
+          type: string
+          enum: [REVERSIBLE, RECREATE, DESTRUCTIVE]
+        requiresStop:
+          type: boolean
+        isDerived:
+          type: boolean
+        linkChange:
+          type: object
+          required: [counterpartProductKey, side]
+          properties:
+            counterpartProductKey: {$ref: '#/components/schemas/ProductKey'}
+            side:
+              type: string
+              enum: [FROM, TO]
+            relationName:
+              type: string
+            counterpartProductInstanceId: {type: string, format: uuid}
+            counterpartEphemeralId: {type: string, format: uuid}
+            targetProductInstanceId:
+              type: string
+              format: uuid
+            isConsequence:
+              type: boolean
+        providerCode:
+          type: string
+        requiredCapability:
+          type: string
+        monthlyCostDelta:
+          type: number
+    OperationType:
+      type: string
+      enum: [CREATE, UPDATE, REPLACE, DELETE, NO_OP, PAUSE, RESUME, REBOOT, RESIZE, CLONE, LINK, UNLINK, RETARGET, RESTORE]
+    CostDelta:
+      type: object
+      required: [currency, confidence]
+      properties:
+        currency:
+          type: string
+        exchangeRate:
+          type: number
+        rateTimestamp:
+          type: string
+          format: date-time
+        currentMonthlyAmount: {type: number}
+        proposedMonthlyAmount:
+          type: number
+        deltaMonthlyAmount: {type: number}
+        oneOffAmount: {type: number}
+        excludedKeys:
+          type: array
+          items: {$ref: '#/components/schemas/ExcludedKey'}
+        configurationPrices:
+          type: array
+          minItems: 1
+          items: {$ref: '#/components/schemas/ConfigurationUnitPrice'}
+        configurationTotalUnpricedReason:
+          type: string
+          enum: [INSTANCE_COUNT_DECIDED_AT_RUN_TIME]
+        confidence:
+          type: string
+          enum: [EXACT, ESTIMATED]
+      dependentRequired:
+        configurationPrices: [configurationTotalUnpricedReason]
+        configurationTotalUnpricedReason: [configurationPrices]
+    QuotaIncreaseRequest:
+      type: object
+      required: [requests]
+      unevaluatedProperties: false
+      properties:
+        requests:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items: {$ref: '#/components/schemas/QuotaIncreaseRequestItem'}
+    QuotaIncreaseRequestItem:
+      title: Fresh whole-number requested limit at least exact current + 1; completed historical requests replay unchanged
+      type: object
+      required: [providerQuotaUuid, requestedValue]
+      unevaluatedProperties: false
+      properties:
+        providerQuotaUuid:
+          type: string
+          format: uuid
+        requestedValue:
+          type: number
+          exclusiveMinimum: 0
+          title: Fresh limits are mathematical integers at least exact current + 1; completed fractional requests replay
+        metadata:
+          type: object
+          additionalProperties: true
+    QuotaIncreaseRequestRefusedError:
+      allOf:
+        - $ref: '#/components/schemas/Error'
+        - type: object
+          required: [details]
+          properties:
+            details:
+              type: object
+              required: [reason, failures]
+              properties:
+                reason: {type: string, const: ERR_QUOTA_INCREASE_REFUSED}
+                failures:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: object
+                    required: [providerQuotaUuid, reason, message]
+                    properties:
+                      providerQuotaUuid:
+                        type: string
+                        format: uuid
+                      reason:
+                        type: string
+                        enum:
+                          - ERR_QUOTA_INCREASE_ACCOUNT_SCOPE_MISMATCH
+                          - ERR_QUOTA_INCREASE_UNSUPPORTED_PROVIDER
+                          - ERR_QUOTA_INCREASE_ACCOUNT_NOT_ONBOARDED
+                          - ERR_QUOTA_INCREASE_NOT_ADJUSTABLE
+                          - ERR_QUOTA_CURRENT_VALUE_UNKNOWN
+                          - ERR_QUOTA_UNLIMITED
+                          - ERR_QUOTA_REQUEST_ALREADY_EXISTS
+                          - ERR_QUOTA_REQUEST_NOT_INTEGER
+                          - ERR_QUOTA_REQUEST_NOT_INCREASE
+                      message:
+                        type: string
+    OrderRequest:
+      type: object
+      oneOf:
+        - $ref: '#/components/schemas/OrderFromPlanRequest'
+        - $ref: '#/components/schemas/InlineOrderRequest'
+    OrderFromPlanRequest:
+      type: object
+      required: [deploymentPlanId, expectedProjectionToken]
+      unevaluatedProperties: false
+      properties:
+        deploymentPlanId:
+          type: string
+          format: uuid
+        expectedProjectionToken:
+          type: string
+    InlineOrderRequest:
+      type: object
+      required: [products]
+      unevaluatedProperties: false
+      properties:
+        products:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items: {$ref: '#/components/schemas/OrderProduct'}
+    OrderProduct:
+      type: object
+      required: [ephemeralId, productKey]
+      unevaluatedProperties: false
+      allOf:
+        - if:
+            required: [linkOperations]
+          then:
+            required: [productInstanceId]
+            properties:
+              operationType: {const: UPDATE}
+              linkOperations:
+                items:
+                  if:
+                    properties: {operationType: {enum: [LINK, RETARGET]}}
+                    required: [operationType]
+                    not: {required: [counterpartConfigurationId]}
+                  then:
+                    required: [targetProductInstanceId]
+          else:
+            required: [operationType]
+        - if:
+            required: [productInstanceId]
+          then:
+            properties:
+              links:
+                items:
+                  properties:
+                    counterpartConfigurationId: {not: {}}
+      properties:
+        ephemeralId:
+          type: string
+          format: uuid
+        productKey: {$ref: '#/components/schemas/ProductKey'}
+        productInstanceId:
+          type: string
+          format: uuid
+        quantity: {type: integer, minimum: 1, default: 1}
+        operationType:
+          allOf:
+            - $ref: '#/components/schemas/OperationType'
+        attributes:
+          type: array
+          items: {$ref: '#/components/schemas/ProductAttributeValue'}
+        operationAttributes:
+          type: array
+          items: {$ref: '#/components/schemas/ProductAttributeValue'}
+        links:
+          type: array
+          items: {$ref: '#/components/schemas/LinkRef'}
+        linkOperations:
+          type: array
+          minItems: 1
+          items: {$ref: '#/components/schemas/LinkOperation'}
+    Order:
+      type: object
+      required: [orderId, status]
+      properties:
+        orderId: {type: string, format: uuid}
+        status:
+          type: string
+          enum: [ACCEPTED, IN_PROGRESS, COMPLETED, PARTIALLY_COMPLETED, FAILED]
+        acceptedAt: {type: string, format: date-time}
+        productInstances:
+          type: array
+          items: {$ref: '#/components/schemas/OrderProductInstance'}
+        autoPeeringRefusals:
+          type: array
+          items: {$ref: '#/components/schemas/PlanPeeringRefusal'}
+    OrderProductInstance:
+      type: object
+      required: [productInstanceId, action]
+      properties:
+        productInstanceId: {type: string, format: uuid}
+        action:
+          type: string
+          enum: [CREATE, DELETE, UPDATE]
+    OrderDetail:
+      type: object
+      required: [orderId, status, steps, productInstances, deployment]
+      properties:
+        orderId: {type: string, format: uuid}
+        status:
+          type: string
+        steps:
+          type: array
+          items: {$ref: '#/components/schemas/OrderStep'}
+        productInstances:
+          type: array
+          items: {$ref: '#/components/schemas/OrderProductInstanceChange'}
+        deployment:
+          allOf: [{$ref: '#/components/schemas/DeploymentListItem'}]
+    OrderStep:
+      type: object
+      required: [ordinal, orderType, status]
+      properties:
+        ordinal:
+          type: integer
+          minimum: 1
+        orderType:
+          type: string
+        status:
+          type: string
+    OrderProductInstanceChange:
+      type: object
+      required: [productInstanceId, productKey, created, statusBefore, statusAfter, changes, firstChangedAt, lastChangedAt, backfilled, createdState, resource]
+      properties:
+        productInstanceId: {type: string, format: uuid}
+        productKey: {$ref: '#/components/schemas/ProductKey'}
+        created:
+          type: boolean
+        statusBefore:
+          oneOf: [{$ref: '#/components/schemas/ProductInstanceStatus'}, {type: 'null'}]
+        statusAfter:
+          allOf: [{$ref: '#/components/schemas/ProductInstanceStatus'}]
+        changes: {$ref: '#/components/schemas/ProductInstanceChanges'}
+        firstChangedAt:
+          type: string
+          format: date-time
+        lastChangedAt:
+          type: string
+          format: date-time
+        backfilled:
+          type: boolean
+        createdState:
+          oneOf: [{$ref: '#/components/schemas/OrderCreatedState'}, {type: 'null'}]
+        resource:
+          oneOf: [{$ref: '#/components/schemas/ProductInstance'}, {type: 'null'}]
+    OrderCreatedState:
+      type: object
+      required: [nodeVersionId, attributes, links]
+      properties:
+        nodeVersionId:
+          type: [string, 'null']
+          format: uuid
+        attributes:
+          type: object
+          additionalProperties: true
+        links:
+          type: array
+          items: {$ref: '#/components/schemas/ChangedLink'}
+    ProductInstanceChanges:
+      type: object
+      properties:
+        productName: {$ref: '#/components/schemas/FieldChange'}
+        price:
+          allOf: [{$ref: '#/components/schemas/FieldChange'}]
+        attributes:
+          type: object
+          additionalProperties: {$ref: '#/components/schemas/FieldChange'}
+        links: {$ref: '#/components/schemas/LinkChanges'}
+    FieldChange:
+      type: object
+      properties:
+        before: {}
+        after: {}
+    LinkChanges:
+      type: object
+      required: [added, removed]
+      properties:
+        added:
+          type: array
+          items: {$ref: '#/components/schemas/ChangedLink'}
+        removed:
+          type: array
+          items: {$ref: '#/components/schemas/ChangedLink'}
+    ChangedLink:
+      type: object
+      required: [counterpartProductInstanceId, side]
+      properties:
+        counterpartProductInstanceId:
+          type: string
+          format: uuid
+        side:
+          type: string
+          enum: [FROM, TO]
+    OrderRefusedError:
+      allOf:
+        - $ref: '#/components/schemas/Error'
+        - type: object
+          required: [details]
+          properties:
+            details:
+              type: object
+              required: [reason, failures]
+              properties:
+                reason:
+                  type: string
+                  enum: [ERR_SCOPE_INCOHERENT, ERR_TARGET_CHANGED, ERR_TARGET_NOT_FOUND, ERR_PLAN_NOT_EXECUTABLE, ERR_EDGE_UNDECLARED, ERR_DEPENDENCY_MISSING, ERR_VALIDATION, ERR_PROVIDER_CANNOT_PERFORM, ERR_EDGE_CHANGE_FORBIDDEN, ERR_ATTRIBUTE_UNRESOLVED, ERR_PRICE_UNAVAILABLE, ERR_PRICE_CONFIGURATION_MISMATCH]
+                failures:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: object
+                    required: [message]
+                    properties:
+                      productKey: {$ref: '#/components/schemas/ProductKey'}
+                      ephemeralId: {type: string, format: uuid}
+                      productInstanceId:
+                        type: string
+                        format: uuid
+                      attributeKey: {type: string}
+                      link: {$ref: '#/components/schemas/LinkRef'}
+                      blockerKind: {type: string}
+                      message: {type: string}
+                      occurrence:
+                        type: integer
+                        format: int32
+                        minimum: 1
+                      contradictingAttributeKeys:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/BindingEndpoint'
+                      limitDefinitionId:
+                        type: string
+                        format: uuid
+                      scopeType:
+                        type: string
+                      scopeId:
+                        type: string
+                        format: uuid
+                      refusalCode:
+                        type: string
+                      rule:
+                        type: string
+                      deletedProductInstanceId:
+                        type: string
+                        format: uuid
+                      holderProductInstanceId:
+                        type: string
+                        format: uuid
+                      instanceEdgeId:
+                        type: string
+                        format: uuid
+                      deletedResourceInstanceId:
+                        type: string
+                        format: uuid
+                      holderResourceInstanceId:
+                        type: string
+                        format: uuid
+    PlainUnprocessableError:
+      type: object
+      required: [code, message]
+      not: {required: [details]}
+      properties:
+        code:
+          type: string
+          const: UNPROCESSABLE_ENTITY
+        message:
+          type: string
+    PlainOrderRefusedError:
+      allOf:
+        - $ref: '#/components/schemas/PlainUnprocessableError'
+      not: {required: [orderId]}
+    StoredOrderRefusedError:
+      type: object
+      required: [code, message, orderId]
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        orderId:
+          type: string
+          format: uuid
+    OrderReconfirmError:
+      allOf:
+        - $ref: '#/components/schemas/Error'
+        - type: object
+          required: [details]
+          properties:
+            details:
+              type: object
+              required: [reason]
+              properties:
+                reason:
+                  type: string
+                  enum: [ERR_PLAN_CHANGED_RECONFIRM, ERR_IDEMPOTENCY_CONFLICT, ERR_ORDER_IN_PROGRESS, ERR_PLAN_IN_PROGRESS, ERR_TARGET_BUSY]
+                orderId:
+                  type: string
+                  format: uuid
+                plan:
+                  allOf:
+                    - $ref: '#/components/schemas/DeploymentPlan'
+    OrderIntentRequest:
+      type: object
+      required: [products]
+      unevaluatedProperties: false
+      properties:
+        products:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items: {$ref: '#/components/schemas/IntendedProduct'}
+        prerequisitePolicy:
+          type: string
+          enum: [REUSE_OR_CREATE, REUSE_ONLY]
+          default: REUSE_OR_CREATE
+        priceCeiling:
+          $ref: '#/components/schemas/PriceCeiling'
+    IntendedProduct:
+      type: object
+      required: [ephemeralId, productKey]
+      unevaluatedProperties: false
+      allOf:
+        - if:
+            required: [productInstanceId]
+          then:
+            properties:
+              links:
+                items:
+                  properties:
+                    counterpartConfigurationId: {not: {}}
+      properties:
+        ephemeralId:
+          type: string
+          format: uuid
+        productKey: {$ref: '#/components/schemas/ProductKey'}
+        quantity: {type: integer, minimum: 1, default: 1}
+        operationType:
+          allOf:
+            - $ref: '#/components/schemas/StageableOperationType'
+        productInstanceId:
+          type: string
+          format: uuid
+        attributes:
+          type: array
+          items: {$ref: '#/components/schemas/ProductAttributeValue'}
+        operationAttributes:
+          type: array
+          items: {$ref: '#/components/schemas/ProductAttributeValue'}
+        links:
+          type: array
+          items: {$ref: '#/components/schemas/LinkRef'}
+    PriceCeiling:
+      type: object
+      minProperties: 1
+      unevaluatedProperties: false
+      properties:
+        maxMonthlyAmount:
+          type: number
+          minimum: 0
+        maxOneOffAmount:
+          type: number
+          minimum: 0
+        rejectOnEstimated:
+          type: boolean
+          default: false
+    OrderIntentResult:
+      type: object
+      required: [order, decisions]
+      properties:
+        order: {$ref: '#/components/schemas/Order'}
+        decisions:
+          type: array
+          items: {$ref: '#/components/schemas/OrderIntentDecision'}
+        projection:
+          allOf:
+            - $ref: '#/components/schemas/DeploymentPlanProjection'
+            - type: object
+              properties:
+                moneyVerdict:
+                  allOf:
+                    - $ref: '#/components/schemas/MoneyLimitVerdict'
+    OrderIntentDecision:
+      type: object
+      required: [decisionKind, message]
+      properties:
+        decisionKind:
+          type: string
+          enum: [VERSION_RESOLVED, ATTRIBUTE_DEFAULTED, OPERATION_DERIVED, CLOSURE_MEMBER_ADDED, PREREQUISITE_REUSED, PREREQUISITE_CREATED, LINK_MATCHED, AUTO_PEERING_ADDED, PEERING_REFUSED_CAPABILITY, PEERING_REFUSED_NOT_ACTIVE, PEERING_REFUSED_ACCOUNT_MISMATCH, PEERING_REFUSED_OVERLAP, PEERING_REFUSED_CAP]
+        ephemeralId:
+          type: string
+          format: uuid
+        productKey: {$ref: '#/components/schemas/ProductKey'}
+        productName: {type: string}
+        nodeVersionId: {type: string, format: uuid}
+        productInstanceId:
+          type: string
+          format: uuid
+        attributeKey: {type: string}
+        value: {}
+        message: {type: string}
+    OrderIntentRefusedError:
+      allOf:
+        - $ref: '#/components/schemas/Error'
+        - type: object
+          required: [details]
+          properties:
+            details:
+              type: object
+              required: [reason, blockers]
+              properties:
+                reason:
+                  type: string
+                  enum: [ERR_INTENT_NOT_EXECUTABLE, ERR_PRICE_UNAVAILABLE, ERR_PRICE_CONFIGURATION_MISMATCH, ERR_PRICE_CEILING_EXCEEDED, ERR_TARGET_CHANGED, ERR_TARGET_NOT_FOUND, ERR_SCOPE_INCOHERENT, ERR_OPERATION_NEEDS_CONFIRMATION, ERR_TARGET_BUSY]
+                blockers:
+                  type: array
+                  minItems: 1
+                  items: {$ref: '#/components/schemas/PlanBlocker'}
+                projection:
+                  allOf:
+                    - $ref: '#/components/schemas/DeploymentPlanProjection'
+                    - type: object
+                      properties:
+                        moneyVerdict:
+                          allOf:
+                            - $ref: '#/components/schemas/MoneyLimitVerdict'
+            orderId:
+              type: string
+              format: uuid
+    OperationTargetPage:
+      allOf:
+        - $ref: '#/components/schemas/PaginatedResult'
+        - type: object
+          required: [content, operationKey]
+          properties:
+            content:
+              type: array
+              items: {$ref: '#/components/schemas/OperationTarget'}
+            operationKey:
+              type: string
+            eligibleCount:
+              type: integer
+    OperationTarget:
+      type: object
+      required: [productInstanceId, productKey, nodeVersionId, name, status, isEligible]
+      properties:
+        productInstanceId: {type: string, format: uuid}
+        productKey:
+          $ref: '#/components/schemas/ProductKey'
+        productName:
+          type: string
+        nodeVersionId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        status: {$ref: '#/components/schemas/ProductInstanceStatus'}
+        productState:
+          type: string
+        isEligible:
+          type: boolean
+        ineligibilityReason:
+          type: string
+          enum: [OPERATION_NOT_DECLARED, OPERATION_NOT_SCHEDULABLE, WRONG_PRODUCT_STATE, UNSETTLED_STATUS, STATE_UNKNOWN, PROVIDER_CANNOT_PERFORM, AVAILABILITY_CONDITION_UNMET]
+        requiredProductState:
+          type: string
+        currentPrice:
+          allOf:
+            - $ref: '#/components/schemas/CostDelta'
+    PaginatedResult:
+      type: object
+      required: [content, totalPages, totalElements, size, number]
+      properties:
+        content: {type: array, items: {}}
+        totalPages: {type: integer}
+        totalElements: {type: integer}
+        size: {type: integer}
+        number: {type: integer}
+        numberOfElements: {type: integer}
+        first: {type: boolean}
+        last: {type: boolean}
+        empty: {type: boolean}
+        sort:
+          type: object
+          properties:
+            empty: {type: boolean}
+            sorted: {type: boolean}
+            unsorted: {type: boolean}
+        pageable:
+          type: object
+          properties:
+            offset: {type: integer}
+            pageNumber: {type: integer}
+            pageSize: {type: integer}
+            paged: {type: boolean}
+            unpaged: {type: boolean}
+    AttributeCombinationRequest:
+      type: object
+      required: [products]
+      unevaluatedProperties: false
+      properties:
+        products:
+          type: array
+          minItems: 1
+          maxItems: 4
+          items: {$ref: '#/components/schemas/CombinationProduct'}
+        relationships:
+          type: array
+          items: {$ref: '#/components/schemas/RequestedRelationship'}
+        selections:
+          type: array
+          items: {$ref: '#/components/schemas/KeyedAttributeValue'}
+    CombinationProduct:
+      type: object
+      required: [ephemeralId, productKey, attributeKeys]
+      unevaluatedProperties: false
+      properties:
+        ephemeralId:
+          type: string
+          format: uuid
+        productKey: {$ref: '#/components/schemas/ProductKey'}
+        attributeKeys:
+          type: array
+          minItems: 1
+          maxItems: 8
+          items: {type: string}
+    AttributeCombinationPage:
+      allOf:
+        - $ref: '#/components/schemas/PaginatedResult'
+        - type: object
+          required: [content, resolvedProducts]
+          properties:
+            content:
+              type: array
+              items: {$ref: '#/components/schemas/AttributeCombination'}
+            resolvedProducts:
+              type: array
+              minItems: 1
+              items: {$ref: '#/components/schemas/ResolvedCombinationProduct'}
+    ResolvedCombinationProduct:
+      type: object
+      required: [ephemeralId, productKey, nodeVersionId]
+      unevaluatedProperties: false
+      properties:
+        ephemeralId: {type: string, format: uuid}
+        productKey: {$ref: '#/components/schemas/ProductKey'}
+        nodeVersionId: {type: string, format: uuid}
+    AttributeCombination:
+      type: object
+      required: [values]
+      unevaluatedProperties: false
+      properties:
+        values:
+          type: array
+          items: {$ref: '#/components/schemas/KeyedAttributeValue'}
+    ProductInstanceEnvelope:
+      type: object
+      required: [instance]
+      unevaluatedProperties: false
+      properties:
+        instance: {$ref: '#/components/schemas/ProductInstance'}
+    ProductInstancePatch:
+      type: object
+      required: [attributes]
+      unevaluatedProperties: false
+      properties:
+        attributes:
+          type: array
+          minItems: 1
+          maxItems: 50
+          items: {$ref: '#/components/schemas/ProductAttributeValue'}
+    ExpansionDirection:
+      type: string
+      enum: [OUTBOUND, INBOUND, BOTH]
+      default: BOTH
+    ProductInstanceExpansionRequest:
+      type: object
+      required: [productInstanceIds]
+      unevaluatedProperties: false
+      properties:
+        productInstanceIds:
+          type: array
+          minItems: 1
+          maxItems: 200
+          items: {type: string, format: uuid}
+        direction: {$ref: '#/components/schemas/ExpansionDirection'}
+        depth:
+          type: integer
+          minimum: 1
+          maximum: 5
+          default: 1
+        productKeys:
+          type: array
+          items: {$ref: '#/components/schemas/ProductKey'}
+    ProductInstanceExpansion:
+      type: object
+      required: [instances, roots]
+      unevaluatedProperties: false
+      properties:
+        instances:
+          type: array
+          items: {$ref: '#/components/schemas/ProductInstance'}
+        roots:
+          type: array
+          items: {type: string, format: uuid}
+        unresolvedProductInstanceIds:
+          type: array
+          items: {type: string, format: uuid}
+        truncated:
+          type: boolean
