@@ -33,6 +33,9 @@ const (
 	// EnvProjectGroupID holds the project group UUID that skips the group
 	// lookup (see [WithProjectGroup]).
 	EnvProjectGroupID = "EMMA_PROJECT_GROUP_ID"
+	// EnvProjectID holds the project UUID of a service app whose token names
+	// no project (see [WithProject]).
+	EnvProjectID = "EMMA_PROJECT_ID"
 )
 
 // DefaultBaseURL is the production API base URL, used when neither an option
@@ -53,6 +56,7 @@ type Client struct {
 	http         *http.Client
 	groupPinned  bool
 	pinnedGroup  uuid.UUID
+	project      uuid.UUID
 	scopeFixed   bool
 	gen          *Gen
 	scopeMu      sync.Mutex
@@ -71,6 +75,7 @@ type config struct {
 	credsSet     bool
 	tokens       TokenSource
 	group        *uuid.UUID
+	project      *uuid.UUID
 	scope        *Scope
 	httpClient   *http.Client
 	userAgent    string
@@ -147,6 +152,22 @@ func WithProjectGroup(projectGroupID uuid.UUID) Option {
 	}
 }
 
+// WithProject names the project of a service app whose token carries no
+// project: an app granted several projects or the whole company. The client
+// then acts in that project, one client per project. The gateway refuses
+// such an app the project list, so its group cannot be looked up: pin it with
+// [WithProjectGroup] or [EnvProjectGroupID] as well. A token that names its
+// project keeps it, and the option is ignored. It overrides [EnvProjectID].
+func WithProject(projectID uuid.UUID) Option {
+	return func(c *config) error {
+		if projectID == uuid.Nil {
+			return errors.New("emma: WithProject: nil project id")
+		}
+		c.project = &projectID
+		return nil
+	}
+}
+
 // WithScope fixes the client's [Scope]: [Client.Scope] returns s and never
 // reads the token's claims or GET {base}/v1/projects. Use it with a token
 // that carries no project, a signed-in user's for example: a user is not
@@ -203,8 +224,8 @@ func WithUserAgent(product string) Option {
 }
 
 // New returns a client configured by opts, falling back to the environment
-// variables [EnvClientID], [EnvClientSecret], [EnvAPIURL] and
-// [EnvProjectGroupID] for anything an option does not set. Without a base URL
+// variables [EnvClientID], [EnvClientSecret], [EnvAPIURL],
+// [EnvProjectGroupID] and [EnvProjectID] for anything an option does not set. Without a base URL
 // it talks to production ([DefaultBaseURL]). It returns [ErrNoCredentials]
 // when no credentials are configured.
 //
@@ -257,6 +278,9 @@ func New(_ context.Context, opts ...Option) (*Client, error) {
 	if cfg.group != nil {
 		c.groupPinned, c.pinnedGroup = true, *cfg.group
 	}
+	if cfg.project != nil {
+		c.project = *cfg.project
+	}
 	if cfg.scope != nil {
 		fixed := *cfg.scope
 		c.scope, c.scopeFixed = &fixed, true
@@ -288,6 +312,15 @@ func (cfg *config) applyEnv() error {
 				return fmt.Errorf("emma: %s is not a project group UUID", EnvProjectGroupID)
 			}
 			cfg.group = &g
+		}
+	}
+	if cfg.project == nil {
+		if v := os.Getenv(EnvProjectID); v != "" {
+			p, err := uuid.Parse(v)
+			if err != nil || p == uuid.Nil {
+				return fmt.Errorf("emma: %s is not a project UUID", EnvProjectID)
+			}
+			cfg.project = &p
 		}
 	}
 	if cfg.tokens != nil || cfg.credsSet {

@@ -26,17 +26,26 @@ type Scope struct {
 	// [Client.Scope].
 	ProjectGroupID uuid.UUID
 	// ProjectID is the project's global UUID (claim projectGlobalId), never
-	// the legacy numeric projectId claim.
+	// the legacy numeric projectId claim. A token without the claim takes it
+	// from [WithProject].
 	ProjectID uuid.UUID
 	// PermissionLevel is the app's level from the claim permissionLevel, for
-	// example "READ", "OPERATE" or "MANAGE". Writes need MANAGE.
+	// example "READ", "OPERATE" or "MANAGE". Writes need MANAGE. It is empty
+	// for a token without the claim: an app granted several projects or the
+	// whole company has a level per project, checked by the gateway.
 	PermissionLevel string
 }
 
 // ErrTokenClaims is returned (wrapped) by [Client.Scope] when the token is
-// not a JWT carrying the companyGlobalId and projectGlobalId claims, as with
-// a user token passed to [StaticToken].
+// not a JWT carrying the companyGlobalId claim, or carries a projectGlobalId
+// claim that is not a UUID (empty or null included), as with a user token passed to [StaticToken].
 var ErrTokenClaims = errors.New("emma: token does not carry the service-app scope claims")
+
+// ErrProjectRequired is returned (wrapped) by [Client.Scope] when the token
+// names no project, as for an app granted several projects or the whole
+// company, and [WithProject] (or [EnvProjectID]) and [WithProjectGroup] (or
+// [EnvProjectGroupID]) do not name the project and its group.
+var ErrProjectRequired = errors.New("emma: the token names no project")
 
 // ErrProjectNotListed is returned (wrapped) by [Client.Scope] when GET
 // {base}/v1/projects does not list the token's project, so its project group
@@ -53,7 +62,9 @@ const (
 // them on first use and caching the result.
 //
 // The company, project and permission level come from the claims of the
-// current token. The claims are decoded from the JWT payload WITHOUT
+// current token. A token without a project claim takes the project from
+// [WithProject] and the group from [WithProjectGroup]; without both it fails
+// with [ErrProjectRequired]. The claims are decoded from the JWT payload WITHOUT
 // verifying its signature: the SDK trusts the token it was issued, and the
 // gateway verifies it on every call.
 //
@@ -131,6 +142,16 @@ func (c *Client) resolveScope(ctx context.Context) (Scope, error) {
 	if err != nil {
 		return Scope{}, err
 	}
+	if s.ProjectID == uuid.Nil {
+		// The gateway refuses such an app GET /v1/projects: no lookup.
+		switch {
+		case c.project == uuid.Nil:
+			return Scope{}, fmt.Errorf("%w: set WithProject or %s", ErrProjectRequired, EnvProjectID)
+		case !c.groupPinned:
+			return Scope{}, fmt.Errorf("%w: set WithProjectGroup or %s with the project", ErrProjectRequired, EnvProjectGroupID)
+		}
+		s.ProjectID = c.project
+	}
 	if c.groupPinned {
 		s.ProjectGroupID = c.pinnedGroup
 	} else if s.ProjectGroupID, err = c.lookupGroup(ctx, s.ProjectID); err != nil {
@@ -197,9 +218,9 @@ func scopeFromClaims(token string) (Scope, error) {
 		return Scope{}, fmt.Errorf("%w: payload is not base64url", ErrTokenClaims)
 	}
 	var claims struct {
-		CompanyGlobalID string `json:"companyGlobalId"`
-		ProjectGlobalID string `json:"projectGlobalId"`
-		PermissionLevel string `json:"permissionLevel"`
+		CompanyGlobalID string          `json:"companyGlobalId"`
+		ProjectGlobalID json.RawMessage `json:"projectGlobalId"`
+		PermissionLevel string          `json:"permissionLevel"`
 	}
 	if err := json.Unmarshal(payload, &claims); err != nil {
 		return Scope{}, fmt.Errorf("%w: payload is not JSON", ErrTokenClaims)
@@ -208,9 +229,17 @@ func scopeFromClaims(token string) (Scope, error) {
 	if err != nil {
 		return Scope{}, fmt.Errorf("%w: companyGlobalId missing or not a UUID", ErrTokenClaims)
 	}
-	project, err := uuid.Parse(claims.ProjectGlobalID)
+	if claims.ProjectGlobalID == nil {
+		// An app granted several projects or the whole company.
+		return Scope{CompanyID: company, PermissionLevel: claims.PermissionLevel}, nil
+	}
+	var claim string
+	if json.Unmarshal(claims.ProjectGlobalID, &claim) != nil {
+		return Scope{}, fmt.Errorf("%w: projectGlobalId not a UUID", ErrTokenClaims)
+	}
+	project, err := uuid.Parse(claim)
 	if err != nil {
-		return Scope{}, fmt.Errorf("%w: projectGlobalId missing or not a UUID", ErrTokenClaims)
+		return Scope{}, fmt.Errorf("%w: projectGlobalId not a UUID", ErrTokenClaims)
 	}
 	return Scope{CompanyID: company, ProjectID: project, PermissionLevel: claims.PermissionLevel}, nil
 }

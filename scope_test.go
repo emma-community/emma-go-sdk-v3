@@ -128,11 +128,16 @@ func TestScope_LookupFailures(t *testing.T) {
 func TestScopeFromClaims_Refusals(t *testing.T) {
 	enc := base64.RawURLEncoding.EncodeToString
 	tests := map[string]string{
-		"not a JWT":       "opaque",
-		"bad base64":      "a.!!!.c",
-		"not JSON":        "a." + enc([]byte("nope")) + ".c",
-		"no company":      fakeJWT(t, map[string]any{"projectGlobalId": testProject.String()}),
-		"no project":      fakeJWT(t, map[string]any{"companyGlobalId": testCompany.String()}),
+		"not a JWT":  "opaque",
+		"bad base64": "a.!!!.c",
+		"not JSON":   "a." + enc([]byte("nope")) + ".c",
+		"no company": fakeJWT(t, map[string]any{"projectGlobalId": testProject.String()}),
+		"empty project": fakeJWT(t, map[string]any{"companyGlobalId": testCompany.String(),
+			"projectGlobalId": ""}),
+		"null project": fakeJWT(t, map[string]any{"companyGlobalId": testCompany.String(),
+			"projectGlobalId": nil}),
+		"malformed project": fakeJWT(t, map[string]any{"companyGlobalId": testCompany.String(),
+			"projectGlobalId": "nope"}),
 		"numeric project": fakeJWT(t, map[string]any{"companyGlobalId": testCompany.String(), "projectGlobalId": 1597}),
 	}
 	for name, token := range tests {
@@ -141,6 +146,93 @@ func TestScopeFromClaims_Refusals(t *testing.T) {
 				t.Errorf("err = %v, want ErrTokenClaims", err)
 			}
 		})
+	}
+}
+
+func TestScopeFromClaims_NoProject(t *testing.T) {
+	s, err := scopeFromClaims(fakeJWT(t, claimlessClaims()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s != (Scope{CompanyID: testCompany}) {
+		t.Errorf("Scope = %+v, want the company alone", s)
+	}
+}
+
+func TestScope_ClaimlessTakesTheGivenProject(t *testing.T) {
+	for name, setup := range map[string]func(t *testing.T) []Option{
+		"options": func(*testing.T) []Option {
+			return []Option{WithProject(otherProj), WithProjectGroup(otherGroup)}
+		},
+		"env": func(t *testing.T) []Option {
+			t.Setenv(EnvProjectID, otherProj.String())
+			t.Setenv(EnvProjectGroupID, otherGroup.String())
+			return nil
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			f := newFakeAPI(t)
+			clearEnv(t)
+			opts := append([]Option{WithBaseURL(f.base()), WithHTTPClient(f.srv.Client()),
+				WithTokenSource(StaticToken(fakeJWT(t, claimlessClaims())))}, setup(t)...)
+			c, err := New(context.Background(), opts...)
+			if err != nil {
+				t.Fatal(err)
+			}
+			s, err := c.Scope(context.Background())
+			if err != nil {
+				t.Fatal(err)
+			}
+			want := Scope{CompanyID: testCompany, ProjectGroupID: otherGroup, ProjectID: otherProj}
+			if s != want {
+				t.Errorf("Scope = %+v, want %+v", s, want)
+			}
+			if f.projectCalls.Load() != 0 {
+				t.Error("the projects lookup ran for an app without a project")
+			}
+		})
+	}
+}
+
+func TestScope_ClaimlessWithoutProjectOrGroup(t *testing.T) {
+	for name, opts := range map[string][]Option{
+		"nothing":    nil,
+		"group only": {WithProjectGroup(otherGroup)},
+		"no group":   {WithProject(otherProj)},
+	} {
+		t.Run(name, func(t *testing.T) {
+			f := newFakeAPI(t)
+			c := newTestClient(t, f, append([]Option{WithTokenSource(StaticToken(fakeJWT(t, claimlessClaims())))}, opts...)...)
+			if _, err := c.Scope(context.Background()); !errors.Is(err, ErrProjectRequired) {
+				t.Fatalf("err = %v, want ErrProjectRequired", err)
+			}
+			if f.projectCalls.Load() != 0 {
+				t.Error("the projects lookup ran for an app without a project")
+			}
+		})
+	}
+}
+
+func TestScope_ProjectClaimWinsOverWithProject(t *testing.T) {
+	f := newFakeAPI(t)
+	c := newTestClient(t, f, WithProject(otherProj), WithProjectGroup(otherGroup))
+	s, err := c.Scope(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s.ProjectID != testProject || s.PermissionLevel != "MANAGE" {
+		t.Errorf("Scope = %+v, want the token's project and level", s)
+	}
+}
+
+func TestWithProject_Refuses(t *testing.T) {
+	if _, err := New(context.Background(), WithTokenSource(StaticToken("t")), WithProject(uuid.Nil)); err == nil {
+		t.Error("New accepted a nil project")
+	}
+	clearEnv(t)
+	t.Setenv(EnvProjectID, "nope")
+	if _, err := New(context.Background(), WithTokenSource(StaticToken("t"))); err == nil {
+		t.Errorf("New accepted %s=nope", EnvProjectID)
 	}
 }
 
