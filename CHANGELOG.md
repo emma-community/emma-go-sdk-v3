@@ -3,6 +3,21 @@
 All notable changes to this module. Versions follow [Semantic Versioning](https://semver.org/);
 until v1 the API is **experimental** and any `v0.x` release may change it.
 
+## Unreleased
+
+### Client
+
+- **Service apps without a project of their own.** A service app granted
+  several projects, or the whole company, gets a token with the company and
+  no `projectGlobalId` or `permissionLevel` claim. `Client.Scope` used to
+  refuse it with `ErrTokenClaims`; it now takes the project from the new
+  option `WithProject` (or `EMMA_PROJECT_ID`) and the group from
+  `WithProjectGroup` (or `EMMA_PROJECT_GROUP_ID`). The gateway refuses such
+  an app `GET /v1/projects`, so the group is never looked up for it. Without
+  both, `Scope` fails with the new `ErrProjectRequired`. `PermissionLevel` is
+  empty for such an app. A token that names its project behaves as before
+  and ignores `WithProject`.
+
 ## v0.5.0 (2026-12-17)
 
 ### Generated packages

@@ -5,6 +5,7 @@ import (
 	"encoding/base64"
 	"errors"
 	"net/http"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -128,19 +129,140 @@ func TestScope_LookupFailures(t *testing.T) {
 func TestScopeFromClaims_Refusals(t *testing.T) {
 	enc := base64.RawURLEncoding.EncodeToString
 	tests := map[string]string{
-		"not a JWT":       "opaque",
-		"bad base64":      "a.!!!.c",
-		"not JSON":        "a." + enc([]byte("nope")) + ".c",
-		"no company":      fakeJWT(t, map[string]any{"projectGlobalId": testProject.String()}),
-		"no project":      fakeJWT(t, map[string]any{"companyGlobalId": testCompany.String()}),
+		"not a JWT":  "opaque",
+		"bad base64": "a.!!!.c",
+		"not JSON":   "a." + enc([]byte("nope")) + ".c",
+		"no company": fakeJWT(t, map[string]any{"projectGlobalId": testProject.String()}),
+		"empty project": fakeJWT(t, map[string]any{"companyGlobalId": testCompany.String(),
+			"projectGlobalId": ""}),
+		"null project": fakeJWT(t, map[string]any{"companyGlobalId": testCompany.String(),
+			"projectGlobalId": nil}),
+		"malformed project": fakeJWT(t, map[string]any{"companyGlobalId": testCompany.String(),
+			"projectGlobalId": "nope"}),
 		"numeric project": fakeJWT(t, map[string]any{"companyGlobalId": testCompany.String(), "projectGlobalId": 1597}),
 	}
 	for name, token := range tests {
 		t.Run(name, func(t *testing.T) {
-			if _, err := scopeFromClaims(token); !errors.Is(err, ErrTokenClaims) {
+			if _, _, err := scopeFromClaims(token); !errors.Is(err, ErrTokenClaims) {
 				t.Errorf("err = %v, want ErrTokenClaims", err)
 			}
 		})
+	}
+}
+
+func TestScopeFromClaims_NoProject(t *testing.T) {
+	s, claimed, err := scopeFromClaims(fakeJWT(t, claimlessClaims()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if claimed || s != (Scope{CompanyID: testCompany}) {
+		t.Errorf("Scope = %+v, want the company alone", s)
+	}
+}
+
+func TestScope_ClaimlessTakesTheGivenProject(t *testing.T) {
+	for name, setup := range map[string]func(t *testing.T) []Option{
+		"options": func(*testing.T) []Option {
+			return []Option{WithProject(otherProj), WithProjectGroup(otherGroup)}
+		},
+		"env": func(t *testing.T) []Option {
+			t.Setenv(EnvProjectID, otherProj.String())
+			t.Setenv(EnvProjectGroupID, otherGroup.String())
+			return nil
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			f := newFakeAPI(t)
+			clearEnv(t)
+			opts := append([]Option{WithBaseURL(f.base()), WithHTTPClient(f.srv.Client()),
+				WithTokenSource(StaticToken(fakeJWT(t, claimlessClaims())))}, setup(t)...)
+			c, err := New(context.Background(), opts...)
+			if err != nil {
+				t.Fatal(err)
+			}
+			s, err := c.Scope(context.Background())
+			if err != nil {
+				t.Fatal(err)
+			}
+			want := Scope{CompanyID: testCompany, ProjectGroupID: otherGroup, ProjectID: otherProj}
+			if s != want {
+				t.Errorf("Scope = %+v, want %+v", s, want)
+			}
+			if f.projectCalls.Load() != 0 {
+				t.Error("the projects lookup ran for an app without a project")
+			}
+		})
+	}
+}
+
+func TestScope_ClaimlessWithoutProjectOrGroup(t *testing.T) {
+	for name, tt := range map[string]struct {
+		opts []Option
+		hint string
+	}{
+		"nothing":    {nil, EnvProjectID},
+		"group only": {[]Option{WithProjectGroup(otherGroup)}, EnvProjectID},
+		"no group":   {[]Option{WithProject(otherProj)}, EnvProjectGroupID},
+	} {
+		t.Run(name, func(t *testing.T) {
+			f := newFakeAPI(t)
+			c := newTestClient(t, f, append([]Option{WithTokenSource(StaticToken(fakeJWT(t, claimlessClaims())))}, tt.opts...)...)
+			_, err := c.Scope(context.Background())
+			if !errors.Is(err, ErrProjectRequired) || !strings.Contains(err.Error(), tt.hint) {
+				t.Fatalf("err = %v, want ErrProjectRequired naming %s", err, tt.hint)
+			}
+			if f.projectCalls.Load() != 0 {
+				t.Error("the projects lookup ran for an app without a project")
+			}
+		})
+	}
+}
+
+func TestScope_ProjectClaimWinsOverWithProject(t *testing.T) {
+	f := newFakeAPI(t)
+	c := newTestClient(t, f, WithProject(otherProj), WithProjectGroup(otherGroup))
+	s, err := c.Scope(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s.ProjectID != testProject || s.PermissionLevel != "MANAGE" {
+		t.Errorf("Scope = %+v, want the token's project and level", s)
+	}
+
+	// A present all-zero claim is the token's project too, as before.
+	zero := appClaims(1)
+	zero["projectGlobalId"] = uuid.Nil.String()
+	c = newTestClient(t, f, WithTokenSource(StaticToken(fakeJWT(t, zero))), WithProject(otherProj),
+		WithProjectGroup(otherGroup))
+	if s, err = c.Scope(context.Background()); err != nil || s.ProjectID != uuid.Nil {
+		t.Errorf("Scope = %+v, %v; want the token's all-zero project", s, err)
+	}
+}
+
+func TestWithProject_WinsOverEnv(t *testing.T) {
+	f := newFakeAPI(t)
+	clearEnv(t)
+	t.Setenv(EnvProjectID, uuid.NewString())
+	c, err := New(context.Background(), WithBaseURL(f.base()), WithHTTPClient(f.srv.Client()),
+		WithTokenSource(StaticToken(fakeJWT(t, claimlessClaims()))), WithProject(otherProj), WithProjectGroup(otherGroup))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s, err := c.Scope(context.Background()); err != nil || s.ProjectID != otherProj {
+		t.Errorf("Scope = %+v, %v; want the option's project", s, err)
+	}
+}
+
+func TestWithProject_Refuses(t *testing.T) {
+	if _, err := New(context.Background(), WithTokenSource(StaticToken("t")), WithProject(uuid.Nil)); err == nil {
+		t.Error("New accepted a nil project")
+	}
+	for _, v := range []string{"nope", uuid.Nil.String()} {
+		clearEnv(t)
+		t.Setenv(EnvProjectID, v)
+		if _, err := New(context.Background(), WithTokenSource(StaticToken("t"))); err == nil {
+			t.Errorf("New accepted %s=%s", EnvProjectID, v)
+		}
 	}
 }
 
