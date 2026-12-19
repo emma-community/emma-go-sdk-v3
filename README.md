@@ -74,15 +74,26 @@ if err != nil { … }
 scope, err := c.Scope(ctx) // company, project group, project, permission level
 ```
 
-`New` reads `EMMA_CLIENT_ID`, `EMMA_CLIENT_SECRET`, `EMMA_API_URL` and
-`EMMA_PROJECT_GROUP_ID`; the options `WithCredentials`, `WithTokenSource`,
-`WithContour`, `WithBaseURL`, `WithProjectGroup`, `WithScope`,
+`New` reads `EMMA_CLIENT_ID`, `EMMA_CLIENT_SECRET`, `EMMA_API_URL`,
+`EMMA_PROJECT_GROUP_ID` and `EMMA_PROJECT_ID`; the options `WithCredentials`,
+`WithTokenSource`, `WithContour`, `WithBaseURL`, `WithProjectGroup`,
+`WithProject`, `WithScope`,
 `WithHTTPClient` and `WithUserAgent` win over them. Tokens are issued and
 refreshed for you. A service-app token carries no project group, so `Scope`
 looks it up in `GET /external/v1/projects` unless `EMMA_PROJECT_GROUP_ID` or
 `WithProjectGroup` pins it.
 
-A token that names no project, a signed-in user's, needs the scope given:
+A service app granted several projects, or the whole company, has a token
+without a project. Name the project it acts in, and its group, which cannot
+be looked up for such an app; one client per project:
+
+```go
+c, err := emma.New(ctx, emma.WithProject(project), emma.WithProjectGroup(group))
+// or EMMA_PROJECT_ID and EMMA_PROJECT_GROUP_ID
+```
+
+A signed-in user's token names no project either and is not pinned to one;
+it needs the whole scope given:
 
 ```go
 projects, err := c.Projects(ctx) // every project the token can reach

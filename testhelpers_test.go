@@ -19,6 +19,7 @@ var (
 	testProject = uuid.MustParse("33333333-3333-4333-8333-333333333333")
 	testGroup   = uuid.MustParse("22222222-2222-4222-8222-222222222222")
 	otherGroup  = uuid.MustParse("44444444-4444-4444-8444-444444444444")
+	otherProj   = uuid.MustParse("55555555-5555-4555-8555-555555555555")
 )
 
 // fakeJWT builds an unsigned JWT with the given claims and a nonce so each
@@ -41,6 +42,12 @@ func appClaims(n int64) map[string]any {
 		"permissionLevel": "MANAGE",
 		"n":               n,
 	}
+}
+
+// claimlessClaims are the claims of an app granted several projects or the
+// whole company: the company, and no project or level.
+func claimlessClaims() map[string]any {
+	return map[string]any{"companyGlobalId": testCompany.String()}
 }
 
 // fakeAPI is a customer gateway stand-in mounted under /external.
@@ -196,7 +203,7 @@ func atoi(s string) int {
 // not leak into a test.
 func clearEnv(t *testing.T) {
 	t.Helper()
-	for _, k := range []string{EnvClientID, EnvClientSecret, EnvAPIURL, EnvProjectGroupID} {
+	for _, k := range []string{EnvClientID, EnvClientSecret, EnvAPIURL, EnvProjectGroupID, EnvProjectID} {
 		t.Setenv(k, "")
 	}
 }
