@@ -138,11 +138,11 @@ func (c *Client) resolveScope(ctx context.Context) (Scope, error) {
 	if err != nil {
 		return Scope{}, err
 	}
-	s, err := scopeFromClaims(token)
+	s, claimed, err := scopeFromClaims(token)
 	if err != nil {
 		return Scope{}, err
 	}
-	if s.ProjectID == uuid.Nil {
+	if !claimed {
 		// The gateway refuses such an app GET /v1/projects: no lookup.
 		switch {
 		case c.project == uuid.Nil:
@@ -190,10 +190,10 @@ func (c *Client) InScope(ctx context.Context, fn func(Scope) error) error {
 
 // IsIncoherentScope reports whether err is the platform refusing a
 // company / project group / project chain that does not hang together, as
-// the order broker answers it:
+// the platform answers it:
 //
 //   - HTTP 403 FORBIDDEN "The requested scope hierarchy is incoherent"
-//     (OrderingScopeResolver.requireChain and resolve, on every chained route);
+//     (on every chained route);
 //   - HTTP 422 with details.reason ERR_SCOPE_INCOHERENT (order intents);
 //   - HTTP 422 "Action rejected: The submitted Company, Project Group and
 //     Project hierarchy is incoherent" (order placement).
@@ -208,14 +208,16 @@ func IsIncoherentScope(err error) bool {
 	return apiErr.Reason() == "ERR_SCOPE_INCOHERENT" || strings.Contains(apiErr.Message, "hierarchy is incoherent")
 }
 
-func scopeFromClaims(token string) (Scope, error) {
+// scopeFromClaims reads the scope from the token's claims; claimed reports
+// whether the token has a projectGlobalId claim at all.
+func scopeFromClaims(token string) (s Scope, claimed bool, err error) {
 	parts := strings.Split(token, ".")
 	if len(parts) != 3 {
-		return Scope{}, fmt.Errorf("%w: not a JWT", ErrTokenClaims)
+		return Scope{}, false, fmt.Errorf("%w: not a JWT", ErrTokenClaims)
 	}
 	payload, err := base64.RawURLEncoding.DecodeString(strings.TrimRight(parts[1], "="))
 	if err != nil {
-		return Scope{}, fmt.Errorf("%w: payload is not base64url", ErrTokenClaims)
+		return Scope{}, false, fmt.Errorf("%w: payload is not base64url", ErrTokenClaims)
 	}
 	var claims struct {
 		CompanyGlobalID string          `json:"companyGlobalId"`
@@ -223,25 +225,25 @@ func scopeFromClaims(token string) (Scope, error) {
 		PermissionLevel string          `json:"permissionLevel"`
 	}
 	if err := json.Unmarshal(payload, &claims); err != nil {
-		return Scope{}, fmt.Errorf("%w: payload is not JSON", ErrTokenClaims)
+		return Scope{}, false, fmt.Errorf("%w: payload is not JSON", ErrTokenClaims)
 	}
 	company, err := uuid.Parse(claims.CompanyGlobalID)
 	if err != nil {
-		return Scope{}, fmt.Errorf("%w: companyGlobalId missing or not a UUID", ErrTokenClaims)
+		return Scope{}, false, fmt.Errorf("%w: companyGlobalId missing or not a UUID", ErrTokenClaims)
 	}
 	if claims.ProjectGlobalID == nil {
 		// An app granted several projects or the whole company.
-		return Scope{CompanyID: company, PermissionLevel: claims.PermissionLevel}, nil
+		return Scope{CompanyID: company, PermissionLevel: claims.PermissionLevel}, false, nil
 	}
 	var claim string
 	if json.Unmarshal(claims.ProjectGlobalID, &claim) != nil {
-		return Scope{}, fmt.Errorf("%w: projectGlobalId not a UUID", ErrTokenClaims)
+		return Scope{}, false, fmt.Errorf("%w: projectGlobalId not a UUID", ErrTokenClaims)
 	}
 	project, err := uuid.Parse(claim)
 	if err != nil {
-		return Scope{}, fmt.Errorf("%w: projectGlobalId not a UUID", ErrTokenClaims)
+		return Scope{}, false, fmt.Errorf("%w: projectGlobalId not a UUID", ErrTokenClaims)
 	}
-	return Scope{CompanyID: company, ProjectID: project, PermissionLevel: claims.PermissionLevel}, nil
+	return Scope{CompanyID: company, ProjectID: project, PermissionLevel: claims.PermissionLevel}, true, nil
 }
 
 // projectsPage is one page of GET /v1/projects. Rows stay raw: one malformed

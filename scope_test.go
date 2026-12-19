@@ -5,6 +5,7 @@ import (
 	"encoding/base64"
 	"errors"
 	"net/http"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -142,7 +143,7 @@ func TestScopeFromClaims_Refusals(t *testing.T) {
 	}
 	for name, token := range tests {
 		t.Run(name, func(t *testing.T) {
-			if _, err := scopeFromClaims(token); !errors.Is(err, ErrTokenClaims) {
+			if _, _, err := scopeFromClaims(token); !errors.Is(err, ErrTokenClaims) {
 				t.Errorf("err = %v, want ErrTokenClaims", err)
 			}
 		})
@@ -150,11 +151,11 @@ func TestScopeFromClaims_Refusals(t *testing.T) {
 }
 
 func TestScopeFromClaims_NoProject(t *testing.T) {
-	s, err := scopeFromClaims(fakeJWT(t, claimlessClaims()))
+	s, claimed, err := scopeFromClaims(fakeJWT(t, claimlessClaims()))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if s != (Scope{CompanyID: testCompany}) {
+	if claimed || s != (Scope{CompanyID: testCompany}) {
 		t.Errorf("Scope = %+v, want the company alone", s)
 	}
 }
@@ -195,16 +196,20 @@ func TestScope_ClaimlessTakesTheGivenProject(t *testing.T) {
 }
 
 func TestScope_ClaimlessWithoutProjectOrGroup(t *testing.T) {
-	for name, opts := range map[string][]Option{
-		"nothing":    nil,
-		"group only": {WithProjectGroup(otherGroup)},
-		"no group":   {WithProject(otherProj)},
+	for name, tt := range map[string]struct {
+		opts []Option
+		hint string
+	}{
+		"nothing":    {nil, EnvProjectID},
+		"group only": {[]Option{WithProjectGroup(otherGroup)}, EnvProjectID},
+		"no group":   {[]Option{WithProject(otherProj)}, EnvProjectGroupID},
 	} {
 		t.Run(name, func(t *testing.T) {
 			f := newFakeAPI(t)
-			c := newTestClient(t, f, append([]Option{WithTokenSource(StaticToken(fakeJWT(t, claimlessClaims())))}, opts...)...)
-			if _, err := c.Scope(context.Background()); !errors.Is(err, ErrProjectRequired) {
-				t.Fatalf("err = %v, want ErrProjectRequired", err)
+			c := newTestClient(t, f, append([]Option{WithTokenSource(StaticToken(fakeJWT(t, claimlessClaims())))}, tt.opts...)...)
+			_, err := c.Scope(context.Background())
+			if !errors.Is(err, ErrProjectRequired) || !strings.Contains(err.Error(), tt.hint) {
+				t.Fatalf("err = %v, want ErrProjectRequired naming %s", err, tt.hint)
 			}
 			if f.projectCalls.Load() != 0 {
 				t.Error("the projects lookup ran for an app without a project")
@@ -223,16 +228,41 @@ func TestScope_ProjectClaimWinsOverWithProject(t *testing.T) {
 	if s.ProjectID != testProject || s.PermissionLevel != "MANAGE" {
 		t.Errorf("Scope = %+v, want the token's project and level", s)
 	}
+
+	// A present all-zero claim is the token's project too, as before.
+	zero := appClaims(1)
+	zero["projectGlobalId"] = uuid.Nil.String()
+	c = newTestClient(t, f, WithTokenSource(StaticToken(fakeJWT(t, zero))), WithProject(otherProj),
+		WithProjectGroup(otherGroup))
+	if s, err = c.Scope(context.Background()); err != nil || s.ProjectID != uuid.Nil {
+		t.Errorf("Scope = %+v, %v; want the token's all-zero project", s, err)
+	}
+}
+
+func TestWithProject_WinsOverEnv(t *testing.T) {
+	f := newFakeAPI(t)
+	clearEnv(t)
+	t.Setenv(EnvProjectID, uuid.NewString())
+	c, err := New(context.Background(), WithBaseURL(f.base()), WithHTTPClient(f.srv.Client()),
+		WithTokenSource(StaticToken(fakeJWT(t, claimlessClaims()))), WithProject(otherProj), WithProjectGroup(otherGroup))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s, err := c.Scope(context.Background()); err != nil || s.ProjectID != otherProj {
+		t.Errorf("Scope = %+v, %v; want the option's project", s, err)
+	}
 }
 
 func TestWithProject_Refuses(t *testing.T) {
 	if _, err := New(context.Background(), WithTokenSource(StaticToken("t")), WithProject(uuid.Nil)); err == nil {
 		t.Error("New accepted a nil project")
 	}
-	clearEnv(t)
-	t.Setenv(EnvProjectID, "nope")
-	if _, err := New(context.Background(), WithTokenSource(StaticToken("t"))); err == nil {
-		t.Errorf("New accepted %s=nope", EnvProjectID)
+	for _, v := range []string{"nope", uuid.Nil.String()} {
+		clearEnv(t)
+		t.Setenv(EnvProjectID, v)
+		if _, err := New(context.Background(), WithTokenSource(StaticToken("t"))); err == nil {
+			t.Errorf("New accepted %s=%s", EnvProjectID, v)
+		}
 	}
 }
 
