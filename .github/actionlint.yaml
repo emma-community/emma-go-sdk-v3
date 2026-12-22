@@ -1,0 +1,5 @@
+# The self-hosted runner pool of the emma-community org. actionlint knows only
+# the GitHub-hosted labels by itself.
+self-hosted-runner:
+  labels:
+    - kubernetes-community-runner
