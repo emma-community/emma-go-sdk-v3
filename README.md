@@ -52,7 +52,7 @@ test run. `emma.Version()` reports the module version linked into your binary.
 
 - Go 1.27 or newer
 - Backend services at least at the versions deployed on staging on 2026-12-03: customer gateway v0.65.2, order broker v0.2.3, order fulfilment v0.20.0, catalog v0.9.3, order preset v0.2.1. Older ones may lack routes or fields the SDK calls.
-- For the project group lookup of `Client.Scope`, an API that serves `GET /external/v2/companies/{company}/projects/{project}`, which is newer than the versions above. Where it is missing the lookup fails with `ErrProjectNotListed` (HTTP 404): pin the group with `EMMA_PROJECT_GROUP_ID` or `WithProjectGroup`.
+- For the project group lookup of `Client.Scope`, an API that serves `GET /external/v2/companies/{company}/projects/{project}`, which is newer than the versions above. Where it is missing the lookup fails with `ErrProjectNotListed` (HTTP 404): pin the group with `EMMA_PROJECT_GROUP_ID` or `WithProjectGroup`, without `WithGroupLookup`.
 - A service application with **MANAGE** access for writes and resolutions (configure, price, limits, shapes, plan, preset, order). READ is enough for reads; OPERATE is enough for `Instances().Do` with PAUSE, RESUME or REBOOT. Each method's doc names the level it needs.
 
 ## Status

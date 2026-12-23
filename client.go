@@ -30,8 +30,8 @@ const (
 	// EnvAPIURL holds the API base URL, for example
 	// "https://api.dev.emma.ms/external" (see [WithBaseURL]).
 	EnvAPIURL = "EMMA_API_URL"
-	// EnvProjectGroupID holds the project group UUID that skips the group
-	// lookup (see [WithProjectGroup] and [WithGroupLookup]).
+	// EnvProjectGroupID holds the project group UUID that, without
+	// [WithGroupLookup], skips the group lookup (see [WithProjectGroup]).
 	EnvProjectGroupID = "EMMA_PROJECT_GROUP_ID"
 	// EnvProjectID holds the project UUID of a service app whose token names
 	// no project (see [WithProject]).

@@ -63,6 +63,10 @@ func TestProjects_Failures(t *testing.T) {
 			},
 		},
 		"no answer": {h: hangUp, want: func(err error) bool { return err != nil }},
+		"cut short": {h: cutShort, want: func(err error) bool {
+			var de *DecodeError
+			return errors.As(err, &de) && de.Source == "api" && de.Op == "GET /v1/projects"
+		}},
 		"never last": {
 			h: func(w http.ResponseWriter, _ *http.Request) {
 				writeJSON(w, http.StatusOK, map[string]any{"content": []map[string]any{{"globalId": uuid.NewString(), "projectGroupId": testGroup.String()}}, "last": false})

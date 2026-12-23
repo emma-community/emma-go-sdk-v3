@@ -51,8 +51,9 @@ var ErrProjectRequired = errors.New("emma: the token names no project")
 // gives no project group for the project: GET
 // {base}/v2/companies/{company}/projects/{project} answers 404, and the error
 // is then an [*APIError] too, or its answer carries no usable project group.
-// An API that does not serve the route yet answers 404 as well. Pin the group
-// with [WithProjectGroup] or [EnvProjectGroupID] to skip the lookup.
+// An API that does not serve the route yet answers 404 as well. A group
+// pinned with [WithProjectGroup] or [EnvProjectGroupID], without
+// [WithGroupLookup], is not looked up.
 var ErrProjectNotListed = errors.New("emma: the API gives no project group for the project")
 
 const (
@@ -66,10 +67,10 @@ const (
 //
 // The company, project and permission level come from the claims of the
 // current token. A token without a project claim takes the project from
-// [WithProject] and the group from [WithProjectGroup]; without both it fails
-// with [ErrProjectRequired]. The claims are decoded from the JWT payload WITHOUT
-// verifying its signature: the SDK trusts the token it was issued, and the
-// gateway verifies it on every call.
+// [WithProject] and needs a group pinned with [WithProjectGroup] too; without
+// both it fails with [ErrProjectRequired]. The claims are decoded from the JWT
+// payload WITHOUT verifying its signature: the SDK trusts the token it was
+// issued, and the gateway verifies it on every call.
 //
 // With [WithScope] the scope is the one given, and nothing is read.
 //
@@ -80,8 +81,8 @@ const (
 // with [ErrProjectNotListed]. A failure is not cached: the next call reads
 // again.
 //
-// Needs READ in the project to read the group; with a pinned group it needs no
-// level.
+// Needs READ in the project to read the group. A group pinned without
+// [WithGroupLookup], or a scope fixed with [WithScope], needs no level.
 //
 // Concurrent first calls share one resolution. A caller that waits for
 // another's resolution gives up when its own ctx ends.
@@ -172,8 +173,8 @@ func (c *Client) usesPinnedGroup() bool { return c.groupPinned && !c.groupLookup
 // platform refuses the scope chain as incoherent ([IsIncoherentScope]), which
 // happens when the project moved to another group, InScope drops the cached
 // scope, resolves it again and calls fn once more if the group changed. A
-// pinned group ([WithProjectGroup] without [WithGroupLookup]) or a fixed scope
-// ([WithScope]) is never re-resolved.
+// group pinned without [WithGroupLookup] or a fixed scope ([WithScope]) is
+// never re-resolved.
 func (c *Client) InScope(ctx context.Context, fn func(Scope) error) error {
 	s, err := c.Scope(ctx)
 	if err != nil {
@@ -299,7 +300,7 @@ func (c *Client) projectsPage(ctx context.Context, page int) (projectsPage, erro
 	q := url.Values{"page": {strconv.Itoa(page)}, "size": {strconv.Itoa(c.listPageSize)}, "sort": {"id"}}
 	raw, refusal, err := c.get(ctx, projectsPath, q)
 	if err != nil {
-		return p, err
+		return p, decodeErr("GET "+projectsPath, err)
 	}
 	if refusal != nil {
 		return p, refusal

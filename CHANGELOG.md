@@ -11,14 +11,16 @@ until v1 the API is **experimental** and any `v0.x` release may change it.
   `GET /v2/companies/{company}/projects/{project}`.** Against an older API
   `Client.Scope` fails with `ErrProjectNotListed` (and a 404 `*APIError`)
   unless the group is pinned with `WithProjectGroup` or
-  `EMMA_PROJECT_GROUP_ID`. There is no fallback to `GET /v1/projects`.
+  `EMMA_PROJECT_GROUP_ID`, without `WithGroupLookup`. There is no fallback to
+  `GET /v1/projects`.
 
 ### Client
 
 - **`Client.Scope` reads the project group from the project itself**, one
   request instead of paging through `GET /v1/projects`, so a service app needs
   only READ in its project. `Client.InScope` re-reads it the same way.
-  `Client.Projects` still lists `GET /v1/projects`.
+  `Client.Projects` still lists `GET /v1/projects`; a listing cut off midway is
+  now a `*DecodeError`.
 - **`ErrProjectNotListed`** keeps its name and now means that the API gives no
   usable group for the project; the message changed and names the project. When
   the API answers 404 the error matches `*APIError` too. An answer cut off
@@ -32,8 +34,9 @@ until v1 the API is **experimental** and any `v0.x` release may change it.
   no `projectGlobalId` or `permissionLevel` claim. `Client.Scope` used to
   refuse it with `ErrTokenClaims`; it now takes the project from the new
   option `WithProject` (or `EMMA_PROJECT_ID`) and the group from
-  `WithProjectGroup` (or `EMMA_PROJECT_GROUP_ID`). Without both, `Scope` fails
-  with the new `ErrProjectRequired`. `PermissionLevel` is empty for such an
+  `WithProjectGroup` (or `EMMA_PROJECT_GROUP_ID`), which must be given even
+  with `WithGroupLookup`. Without both, `Scope` fails with the new
+  `ErrProjectRequired`. `PermissionLevel` is empty for such an
   app. A token that names its project behaves as before and ignores
   `WithProject`.
 
