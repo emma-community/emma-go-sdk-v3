@@ -47,10 +47,13 @@ var ErrTokenClaims = errors.New("emma: token does not carry the service-app scop
 // [EnvProjectGroupID]) do not name the project and its group.
 var ErrProjectRequired = errors.New("emma: the token names no project")
 
-// ErrProjectNotListed is returned (wrapped) by [Client.Scope] when GET
-// {base}/v1/projects does not list the token's project, so its project group
-// is unknown. Set [WithProjectGroup] or [EnvProjectGroupID] to skip the lookup.
-var ErrProjectNotListed = errors.New("emma: the token's project is not in GET /v1/projects")
+// ErrProjectNotListed is returned (wrapped) by [Client.Scope] when the API
+// gives no project group for the project: GET
+// {base}/v2/companies/{company}/projects/{project} answers 404, and the error
+// is then an [*APIError] too, or its answer carries no usable project group.
+// An API that does not serve the route yet answers 404 as well. Pin the group
+// with [WithProjectGroup] or [EnvProjectGroupID] to skip the lookup.
+var ErrProjectNotListed = errors.New("emma: the API gives no project group for the project")
 
 const (
 	projectsPath     = "/v1/projects"
@@ -71,13 +74,14 @@ const (
 // With [WithScope] the scope is the one given, and nothing is read.
 //
 // Tokens carry no project group. Unless [WithProjectGroup] or
-// [EnvProjectGroupID] pins it, the group is read from GET {base}/v1/projects,
-// the row whose globalId is the project. That route lists the whole company
-// for a service app; it is a stopgap until the customer gateway offers an
-// app its own scope.
+// [EnvProjectGroupID] pins it, the group is read from the project itself, GET
+// {base}/v2/companies/{company}/projects/{project}; with [WithGroupLookup] it
+// is read even when pinned. Without a usable group in the answer Scope fails
+// with [ErrProjectNotListed]. A failure is not cached: the next call reads
+// again.
 //
-// Needs no particular level: GET /v1/projects admits every service app
-// through its realm role READ_COMPANY_INFO.
+// Needs READ in the project to read the group; with a pinned group it needs no
+// level.
 //
 // Concurrent first calls share one resolution. A caller that waits for
 // another's resolution gives up when its own ctx ends.
@@ -143,7 +147,7 @@ func (c *Client) resolveScope(ctx context.Context) (Scope, error) {
 		return Scope{}, err
 	}
 	if !claimed {
-		// The gateway refuses such an app GET /v1/projects: no lookup.
+		// Such an app names both itself, even when the group is then read.
 		switch {
 		case c.project == uuid.Nil:
 			return Scope{}, fmt.Errorf("%w: set WithProject or %s", ErrProjectRequired, EnvProjectID)
@@ -152,27 +156,31 @@ func (c *Client) resolveScope(ctx context.Context) (Scope, error) {
 		}
 		s.ProjectID = c.project
 	}
-	if c.groupPinned {
+	if c.usesPinnedGroup() {
 		s.ProjectGroupID = c.pinnedGroup
-	} else if s.ProjectGroupID, err = c.lookupGroup(ctx, s.ProjectID); err != nil {
+	} else if s.ProjectGroupID, err = c.lookupGroup(ctx, s.CompanyID, s.ProjectID); err != nil {
 		return Scope{}, err
 	}
 	return s, nil
 }
 
+// usesPinnedGroup reports whether the scope's group is the pinned one rather
+// than one read from the API.
+func (c *Client) usesPinnedGroup() bool { return c.groupPinned && !c.groupLookup }
+
 // InScope calls fn with the client's [Scope]. When fn fails because the
 // platform refuses the scope chain as incoherent ([IsIncoherentScope]), which
 // happens when the project moved to another group, InScope drops the cached
 // scope, resolves it again and calls fn once more if the group changed. A
-// pinned group ([WithProjectGroup]) or a fixed scope ([WithScope]) is never
-// re-resolved.
+// pinned group ([WithProjectGroup] without [WithGroupLookup]) or a fixed scope
+// ([WithScope]) is never re-resolved.
 func (c *Client) InScope(ctx context.Context, fn func(Scope) error) error {
 	s, err := c.Scope(ctx)
 	if err != nil {
 		return err
 	}
 	err = fn(s)
-	if !IsIncoherentScope(err) || c.groupPinned || c.scopeFixed {
+	if !IsIncoherentScope(err) || c.usesPinnedGroup() || c.scopeFixed {
 		return err
 	}
 	c.scopeMu.Lock()
@@ -246,76 +254,83 @@ func scopeFromClaims(token string) (s Scope, claimed bool, err error) {
 	return Scope{CompanyID: company, ProjectID: project, PermissionLevel: claims.PermissionLevel}, true, nil
 }
 
+// lookupGroup reads the project group of the company's project.
+func (c *Client) lookupGroup(ctx context.Context, company, project uuid.UUID) (uuid.UUID, error) {
+	path := fmt.Sprintf("/v2/companies/%s/projects/%s", company, project)
+	raw, refusal, err := c.get(ctx, path, nil)
+	switch {
+	case err != nil:
+		return uuid.Nil, decodeErr("GET "+path, err)
+	case refusal != nil && refusal.StatusCode == http.StatusNotFound:
+		return uuid.Nil, fmt.Errorf("%w: project %s: %w", ErrProjectNotListed, project, refusal)
+	case refusal != nil:
+		return uuid.Nil, refusal
+	}
+	// The group stays raw: a malformed one is an unknown group, not an
+	// unreadable answer.
+	var answer struct {
+		ProjectGroupID json.RawMessage `json:"projectGroupId"`
+	}
+	if err := json.Unmarshal(raw, &answer); err != nil {
+		return uuid.Nil, decodeErr("GET "+path, err)
+	}
+	var group uuid.UUID
+	if json.Unmarshal(answer.ProjectGroupID, &group) != nil || group == uuid.Nil {
+		return uuid.Nil, fmt.Errorf("%w: project %s", ErrProjectNotListed, project)
+	}
+	return group, nil
+}
+
 // projectsPage is one page of GET /v1/projects. Rows stay raw: one malformed
-// row (an empty or missing id) is skipped, not fatal to the lookup.
+// row (an empty or missing id) is skipped, not fatal to the listing.
 type projectsPage struct {
 	Content []json.RawMessage `json:"content"`
 	Last    bool              `json:"last"`
 }
 
-// projectRow is a project row as the lookup reads it.
+// projectRow is the part of a project row a [Project] cannot do without.
 type projectRow struct {
 	GlobalID       string `json:"globalId"`
 	ProjectGroupID string `json:"projectGroupId"`
 }
 
-// groupOf returns the project group of row when it is the project's row.
-func groupOf(row json.RawMessage, project uuid.UUID) (uuid.UUID, bool) {
-	var r projectRow
-	if json.Unmarshal(row, &r) != nil {
-		return uuid.Nil, false
-	}
-	id, err := uuid.Parse(r.GlobalID)
-	if err != nil || id != project {
-		return uuid.Nil, false
-	}
-	group, err := uuid.Parse(r.ProjectGroupID)
-	if err != nil || group == uuid.Nil {
-		return uuid.Nil, false
-	}
-	return group, true
-}
-
-func (c *Client) lookupGroup(ctx context.Context, project uuid.UUID) (uuid.UUID, error) {
-	for page := 0; page < projectsMaxPages; page++ {
-		p, err := c.projectsPage(ctx, page)
-		if err != nil {
-			return uuid.Nil, err
-		}
-		for _, row := range p.Content {
-			if group, ok := groupOf(row, project); ok {
-				return group, nil
-			}
-		}
-		if p.Last || len(p.Content) == 0 {
-			break
-		}
-	}
-	return uuid.Nil, fmt.Errorf("%w: project %s", ErrProjectNotListed, project)
-}
-
 func (c *Client) projectsPage(ctx context.Context, page int) (projectsPage, error) {
 	var p projectsPage
 	q := url.Values{"page": {strconv.Itoa(page)}, "size": {strconv.Itoa(c.listPageSize)}, "sort": {"id"}}
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.baseURL+projectsPath+"?"+q.Encode(), http.NoBody)
+	raw, refusal, err := c.get(ctx, projectsPath, q)
 	if err != nil {
 		return p, err
 	}
-	req.Header.Set("Accept", "application/json")
-	resp, err := c.http.Do(req)
-	if err != nil {
-		return p, fmt.Errorf("emma: GET %s: %w", projectsPath, err)
-	}
-	defer func() { _ = resp.Body.Close() }()
-	raw, err := io.ReadAll(io.LimitReader(resp.Body, 16<<20))
-	if err != nil {
-		return p, fmt.Errorf("emma: GET %s: reading response: %w", projectsPath, err)
-	}
-	if resp.StatusCode != http.StatusOK {
-		return p, NewAPIError(resp, raw)
+	if refusal != nil {
+		return p, refusal
 	}
 	if err := json.Unmarshal(raw, &p); err != nil {
 		return p, &DecodeError{Source: "api", Op: "GET " + projectsPath, Err: err}
 	}
 	return p, nil
+}
+
+// get sends GET {base}{path} and returns the body of a 200 answer. Any other
+// status is the refusal, apart from err: a failed token call is an *APIError
+// too, and it says nothing about the path.
+func (c *Client) get(ctx context.Context, path string, query url.Values) (raw []byte, refusal *APIError, err error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.baseURL+path, http.NoBody)
+	if err != nil {
+		return nil, nil, err
+	}
+	req.URL.RawQuery = query.Encode()
+	req.Header.Set("Accept", "application/json")
+	resp, err := c.http.Do(req)
+	if err != nil {
+		return nil, nil, fmt.Errorf("emma: GET %s: %w", path, err)
+	}
+	defer func() { _ = resp.Body.Close() }()
+	raw, err = io.ReadAll(io.LimitReader(resp.Body, 16<<20))
+	if err != nil {
+		return nil, nil, fmt.Errorf("emma: GET %s: reading response: %w", path, err)
+	}
+	if resp.StatusCode != http.StatusOK {
+		return nil, NewAPIError(resp, raw), nil
+	}
+	return raw, nil, nil
 }

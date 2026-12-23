@@ -128,6 +128,9 @@ func TestLive_ProjectsAndFixedScope(t *testing.T) {
 		t.Fatalf("%d projects listed, the app's is not among them", len(ps))
 	}
 	t.Logf("%d projects listed; the app's is in group %s", len(ps), mine.ProjectGroupID)
+	if s, err := c.Scope(ctx); err != nil || s.ProjectGroupID != mine.ProjectGroupID {
+		t.Errorf("Scope = %+v, %v; want the listed group %s", s, err, mine.ProjectGroupID)
+	}
 
 	fixed, err := New(ctx, WithBaseURL(c.BaseURL()), WithTokenSource(c.tokens), WithUserAgent("emma-go-sdk-v3-live-test"),
 		WithScope(Scope{CompanyID: uuid.MustParse(env["EMMA_COMPANY_GLOBAL_ID"]), ProjectGroupID: mine.ProjectGroupID, ProjectID: mine.ID}))

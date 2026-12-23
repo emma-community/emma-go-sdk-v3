@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -20,8 +21,8 @@ import (
 )
 
 // liveClient builds a client for the dev app in ~/.emma/dev-sdk-cli.env.
-// When EMMA_RECORD_DIR is set, every API answer except the token and
-// /v1/projects calls is written there, unscrubbed, as NN-<step>.json;
+// When EMMA_RECORD_DIR is set, every API answer except the token, /v1/projects
+// and project group reads is written there, unscrubbed, as NN-<step>.json;
 // scrub before copying any of it into testdata/.
 func liveClient(t *testing.T) *Client {
 	t.Helper()
@@ -41,6 +42,9 @@ func liveClient(t *testing.T) *Client {
 	return c
 }
 
+// projectRead matches the path [Client.Scope] reads the project group from.
+var projectRead = regexp.MustCompile(`^/external/v2/companies/[^/]+/projects/[^/]+$`)
+
 type fixtureRecorder struct {
 	next http.RoundTripper
 	dir  string
@@ -49,7 +53,7 @@ type fixtureRecorder struct {
 
 func (r *fixtureRecorder) RoundTrip(req *http.Request) (*http.Response, error) {
 	resp, err := r.next.RoundTrip(req)
-	if err != nil || strings.HasPrefix(req.URL.Path, "/external/v1/") {
+	if err != nil || strings.HasPrefix(req.URL.Path, "/external/v1/") || projectRead.MatchString(req.URL.Path) {
 		return resp, err
 	}
 	body, rerr := io.ReadAll(resp.Body)

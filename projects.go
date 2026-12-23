@@ -33,7 +33,8 @@ var ErrTooManyProjects = fmt.Errorf("emma: more than %d projects listed", projec
 // only their own projects unless their role lets them read the company's.
 // Rows without a usable global id or project group are skipped.
 //
-// Needs the realm role READ_COMPANY_INFO, which every service app has.
+// Needs the realm role READ_COMPANY_INFO. A service app may lack it and is then
+// refused with a 403 [*APIError]; [Client.Scope] does not depend on this listing.
 func (c *Client) Projects(ctx context.Context) ([]Project, error) {
 	var out []Project
 	for page := 0; page < projectsMaxPages; page++ {

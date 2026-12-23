@@ -55,17 +55,18 @@ type fakeAPI struct {
 	t   *testing.T
 	srv *httptest.Server
 
-	issues, refreshes, projectCalls atomic.Int64
-	issueDelay                      atomic.Int64 // nanoseconds
-	issueStatus, refreshStatus      atomic.Int64 // 0 = 200
-	issueBody                       atomic.Pointer[string]
+	issues, refreshes, groupCalls, listCalls atomic.Int64
+	issueDelay                               atomic.Int64 // nanoseconds
+	issueStatus, refreshStatus               atomic.Int64 // 0 = 200
+	issueBody                                atomic.Pointer[string]
 
-	mu        sync.Mutex
-	group     uuid.UUID
-	projects  []map[string]any // extra rows listed before the app's project
-	last      *http.Request
-	handler   http.HandlerFunc // for any other path
-	projects2 http.HandlerFunc // replaces the /v1/projects answer when set
+	mu           sync.Mutex
+	group        uuid.UUID
+	projects     []map[string]any // extra rows listed before the app's project
+	last         *http.Request
+	handler      http.HandlerFunc // for any other path
+	groupHandler http.HandlerFunc // replaces the project read's answer when set
+	listHandler  http.HandlerFunc // answers /v1/projects; without it the call fails the test
 }
 
 func newFakeAPI(t *testing.T) *fakeAPI {
@@ -84,9 +85,19 @@ func (f *fakeAPI) setHandler(h http.HandlerFunc) {
 	f.mu.Unlock()
 }
 
-func (f *fakeAPI) setProjectsHandler(h http.HandlerFunc) {
+// setGroupHandler replaces the answer of the project read the scope takes its
+// group from; nil restores it.
+func (f *fakeAPI) setGroupHandler(h http.HandlerFunc) {
 	f.mu.Lock()
-	f.projects2 = h
+	f.groupHandler = h
+	f.mu.Unlock()
+}
+
+// setListHandler answers GET /v1/projects, f.serveProjects for the real shape.
+// Only a test of Client.Projects sets it: nothing else may call the route.
+func (f *fakeAPI) setListHandler(h http.HandlerFunc) {
+	f.mu.Lock()
+	f.listHandler = h
 	f.mu.Unlock()
 }
 
@@ -147,15 +158,25 @@ func (f *fakeAPI) serve(w http.ResponseWriter, r *http.Request) {
 			"accessToken": fakeJWT(f.t, appClaims(1000+n)), "refreshToken": "rr" + itoa(n), "expiresIn": 300,
 		})
 	case "/external/v1/projects":
-		f.projectCalls.Add(1)
+		f.listCalls.Add(1)
 		f.mu.Lock()
-		h := f.projects2
+		h := f.listHandler
 		f.mu.Unlock()
-		if h != nil {
-			h(w, r)
+		if h == nil {
+			f.t.Errorf("%s /v1/projects called: only Client.Projects may list", r.Method)
+			http.NotFound(w, r)
 			return
 		}
-		f.serveProjects(w, r)
+		h(w, r)
+	case projectPath(testProject), projectPath(otherProj):
+		f.groupCalls.Add(1)
+		f.mu.Lock()
+		h := f.groupHandler
+		f.mu.Unlock()
+		if h == nil {
+			h = f.serveGroup
+		}
+		h(w, r)
 	default:
 		f.mu.Lock()
 		h := f.handler
@@ -166,6 +187,26 @@ func (f *fakeAPI) serve(w http.ResponseWriter, r *http.Request) {
 		}
 		h(w, r)
 	}
+}
+
+// projectPath is the path of the project read in the test company.
+func projectPath(project uuid.UUID) string {
+	return "/external/v2/companies/" + testCompany.String() + "/projects/" + project.String()
+}
+
+// serveGroup answers the project read as the gateway does: these four fields.
+func (f *fakeAPI) serveGroup(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet || !strings.HasPrefix(r.Header.Get("Authorization"), "Bearer ") {
+		writeJSON(w, http.StatusUnauthorized, map[string]any{"code": "UNAUTHORIZED"})
+		return
+	}
+	f.mu.Lock()
+	group := f.group
+	f.mu.Unlock()
+	writeJSON(w, http.StatusOK, map[string]any{
+		"id": r.URL.Path[strings.LastIndex(r.URL.Path, "/")+1:], "companyId": testCompany.String(),
+		"projectGroupId": group.String(), "name": "app",
+	})
 }
 
 func (f *fakeAPI) serveProjects(w http.ResponseWriter, r *http.Request) {

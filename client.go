@@ -31,7 +31,7 @@ const (
 	// "https://api.dev.emma.ms/external" (see [WithBaseURL]).
 	EnvAPIURL = "EMMA_API_URL"
 	// EnvProjectGroupID holds the project group UUID that skips the group
-	// lookup (see [WithProjectGroup]).
+	// lookup (see [WithProjectGroup] and [WithGroupLookup]).
 	EnvProjectGroupID = "EMMA_PROJECT_GROUP_ID"
 	// EnvProjectID holds the project UUID of a service app whose token names
 	// no project (see [WithProject]).
@@ -56,6 +56,7 @@ type Client struct {
 	http         *http.Client
 	groupPinned  bool
 	pinnedGroup  uuid.UUID
+	groupLookup  bool
 	project      uuid.UUID
 	scopeFixed   bool
 	gen          *Gen
@@ -75,6 +76,7 @@ type config struct {
 	credsSet     bool
 	tokens       TokenSource
 	group        *uuid.UUID
+	groupLookup  bool
 	project      *uuid.UUID
 	scope        *Scope
 	httpClient   *http.Client
@@ -140,8 +142,9 @@ func WithBaseURL(baseURL string) Option {
 }
 
 // WithProjectGroup pins the project group of the client's project, skipping
-// the lookup through GET {base}/v1/projects (see [Client.Scope]). It
-// overrides [EnvProjectGroupID].
+// the lookup through GET {base}/v2/companies/{company}/projects/{project} (see
+// [Client.Scope]) unless [WithGroupLookup] asks for it. It overrides
+// [EnvProjectGroupID].
 func WithProjectGroup(projectGroupID uuid.UUID) Option {
 	return func(c *config) error {
 		if projectGroupID == uuid.Nil {
@@ -152,12 +155,28 @@ func WithProjectGroup(projectGroupID uuid.UUID) Option {
 	}
 }
 
+// WithGroupLookup makes [Client.Scope] read the project group from the API
+// even when [WithProjectGroup] or [EnvProjectGroupID] pins one, and the group
+// read wins over the pinned one. Use it to check credentials or a remembered
+// group against the API: [New] reads the variable itself, so a caller cannot
+// otherwise be sure that nothing pins the group.
+//
+// A failed read fails Scope; the pinned group is no fallback. A token without
+// a project still needs [WithProject] and a pinned group. A scope fixed with
+// [WithScope] stays as given, and nothing is read.
+func WithGroupLookup() Option {
+	return func(c *config) error {
+		c.groupLookup = true
+		return nil
+	}
+}
+
 // WithProject names the project of a service app whose token carries no
 // project: an app granted several projects or the whole company. The client
-// then acts in that project, one client per project. The gateway refuses
-// such an app the project list, so its group cannot be looked up: pin it with
-// [WithProjectGroup] or [EnvProjectGroupID] as well. A token that names its
-// project keeps it, and the option is ignored. It overrides [EnvProjectID].
+// then acts in that project, one client per project. Name its group as well,
+// with [WithProjectGroup] or [EnvProjectGroupID], or [Client.Scope] fails with
+// [ErrProjectRequired]. A token that names its project keeps it, and the
+// option is ignored. It overrides [EnvProjectID].
 func WithProject(projectID uuid.UUID) Option {
 	return func(c *config) error {
 		if projectID == uuid.Nil {
@@ -169,7 +188,7 @@ func WithProject(projectID uuid.UUID) Option {
 }
 
 // WithScope fixes the client's [Scope]: [Client.Scope] returns s and never
-// reads the token's claims or GET {base}/v1/projects. Use it with a token
+// reads the token's claims or the project group. Use it with a token
 // that carries no project, a signed-in user's for example: a user is not
 // pinned to one project, and the gateway takes the project from the path.
 // Build one client per project.
@@ -177,9 +196,9 @@ func WithProject(projectID uuid.UUID) Option {
 // Company, project group and project must be set. PermissionLevel is
 // returned as given; leave it empty when it is unknown, as for a user, whose
 // rights the gateway checks per project on every call. It overrides
-// [WithProjectGroup] and [EnvProjectGroupID]. A service-app token is refused
-// by the gateway on any project other than its own, so with such a token
-// leave the scope to the claims.
+// [WithProjectGroup], [EnvProjectGroupID] and [WithGroupLookup]. A
+// service-app token is refused by the gateway on any project other than its
+// own, so with such a token leave the scope to the claims.
 func WithScope(s Scope) Option {
 	return func(c *config) error {
 		if s.CompanyID == uuid.Nil || s.ProjectGroupID == uuid.Nil || s.ProjectID == uuid.Nil {
@@ -273,6 +292,7 @@ func New(_ context.Context, opts ...Option) (*Client, error) {
 		baseURL:      cfg.baseURL,
 		tokens:       tokens,
 		http:         &authed,
+		groupLookup:  cfg.groupLookup,
 		listPageSize: projectsPageSize,
 	}
 	if cfg.group != nil {

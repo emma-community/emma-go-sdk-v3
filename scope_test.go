@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/base64"
 	"errors"
+	"fmt"
 	"net/http"
 	"strings"
 	"sync"
@@ -13,102 +14,188 @@ import (
 	"github.com/google/uuid"
 )
 
-func TestScope_FromClaimsAndProjectsLookup(t *testing.T) {
+func TestScope_FromClaimsAndProjectRead(t *testing.T) {
 	f := newFakeAPI(t)
-	// Two rows of other projects first, one per page, so the lookup pages.
-	f.projects = []map[string]any{
-		{"id": 1, "globalId": uuid.NewString(), "projectGroupId": otherGroup.String()},
-		{"id": 2, "globalId": uuid.NewString(), "projectGroupId": otherGroup.String()},
-	}
 	c := newTestClient(t, f)
-	c.listPageSize = 1
-
-	s, err := c.Scope(context.Background())
-	if err != nil {
-		t.Fatal(err)
-	}
 	want := Scope{CompanyID: testCompany, ProjectGroupID: testGroup, ProjectID: testProject, PermissionLevel: "MANAGE"}
-	if s != want {
-		t.Errorf("Scope = %+v, want %+v", s, want)
-	}
-	if got := f.projectCalls.Load(); got != 3 {
-		t.Errorf("project pages read = %d, want 3", got)
-	}
-	if _, err := c.Scope(context.Background()); err != nil || f.projectCalls.Load() != 3 {
-		t.Errorf("scope not cached: %d page reads, %v", f.projectCalls.Load(), err)
+	for range 2 { // the second call is served from the cache
+		s, err := c.Scope(context.Background())
+		if err != nil {
+			t.Fatal(err)
+		}
+		if s != want {
+			t.Errorf("Scope = %+v, want %+v", s, want)
+		}
+		if got := f.groupCalls.Load(); got != 1 {
+			t.Errorf("project reads = %d, want 1", got)
+		}
 	}
 }
 
-func TestScope_OverrideSkipsLookup(t *testing.T) {
-	for name, setup := range map[string]func(t *testing.T) []Option{
-		"option": func(*testing.T) []Option { return []Option{WithProjectGroup(otherGroup)} },
-		"env": func(t *testing.T) []Option {
-			t.Setenv(EnvProjectGroupID, otherGroup.String())
-			return nil
-		},
+// Where the group comes from, for every way to give one, with and without
+// WithGroupLookup.
+func TestScope_GroupSource(t *testing.T) {
+	pinned, fixedGroup := uuid.New(), uuid.New()
+	fixed := Scope{CompanyID: testCompany, ProjectGroupID: fixedGroup, ProjectID: testProject}
+	for _, tt := range []struct {
+		name   string
+		env    string
+		opts   []Option
+		group  uuid.UUID
+		reads  int64
+		lookup uuid.UUID // the group with WithGroupLookup
+		looked int64     // the reads with WithGroupLookup
+	}{
+		{name: "nothing", group: testGroup, reads: 1, lookup: testGroup, looked: 1},
+		{name: "WithProjectGroup", opts: []Option{WithProjectGroup(pinned)}, group: pinned, lookup: testGroup, looked: 1},
+		{name: "env", env: pinned.String(), group: pinned, lookup: testGroup, looked: 1},
+		{name: "WithScope", opts: []Option{WithScope(fixed)}, group: fixedGroup, lookup: fixedGroup},
+	} {
+		check := func(name string, opts []Option, group uuid.UUID, reads int64) {
+			t.Run(name, func(t *testing.T) {
+				f := newFakeAPI(t)
+				clearEnv(t)
+				t.Setenv(EnvProjectGroupID, tt.env)
+				c, err := New(context.Background(), append([]Option{WithBaseURL(f.base()),
+					WithCredentials("id", "secret"), WithHTTPClient(f.srv.Client())}, opts...)...)
+				if err != nil {
+					t.Fatal(err)
+				}
+				s, err := c.Scope(context.Background())
+				if err != nil {
+					t.Fatal(err)
+				}
+				if s.ProjectGroupID != group || s.ProjectID != testProject || s.CompanyID != testCompany {
+					t.Errorf("Scope = %+v, want group %s", s, group)
+				}
+				if got := f.groupCalls.Load(); got != reads {
+					t.Errorf("project reads = %d, want %d", got, reads)
+				}
+			})
+		}
+		check(tt.name, tt.opts, tt.group, tt.reads)
+		check(tt.name+" and WithGroupLookup", append([]Option{WithGroupLookup()}, tt.opts...), tt.lookup, tt.looked)
+	}
+}
+
+// An answer without a usable group is an unknown group, not an unreadable
+// answer.
+func TestScope_NoUsableGroup(t *testing.T) {
+	for name, field := range map[string]string{
+		"null":      `,"projectGroupId":null`,
+		"missing":   ``,
+		"empty":     `,"projectGroupId":""`,
+		"zero":      `,"projectGroupId":"` + uuid.Nil.String() + `"`,
+		"malformed": `,"projectGroupId":"nope"`,
+		"numeric":   `,"projectGroupId":1597`,
 	} {
 		t.Run(name, func(t *testing.T) {
 			f := newFakeAPI(t)
-			clearEnv(t)
-			opts := append([]Option{WithBaseURL(f.base()), WithCredentials("id", "secret"), WithHTTPClient(f.srv.Client())}, setup(t)...)
-			c, err := New(context.Background(), opts...)
-			if err != nil {
-				t.Fatal(err)
+			f.setGroupHandler(answer(http.StatusOK, `{"id":"`+testProject.String()+`","companyId":"`+testCompany.String()+`","name":"app"`+field+`}`))
+			_, err := newTestClient(t, f).Scope(context.Background())
+			if !errors.Is(err, ErrProjectNotListed) || !strings.Contains(err.Error(), testProject.String()) {
+				t.Errorf("err = %v, want ErrProjectNotListed naming the project", err)
 			}
-			s, err := c.Scope(context.Background())
-			if err != nil {
-				t.Fatal(err)
-			}
-			if s.ProjectGroupID != otherGroup || s.ProjectID != testProject {
-				t.Errorf("Scope = %+v", s)
-			}
-			if f.projectCalls.Load() != 0 {
-				t.Error("the projects lookup ran despite the override")
+			var de *DecodeError
+			if errors.As(err, &de) {
+				t.Errorf("err = %v is a *DecodeError too", err)
 			}
 		})
 	}
 }
 
-func TestScope_ProjectNotListed(t *testing.T) {
-	f := newFakeAPI(t)
-	f.setGroup(uuid.Nil) // the app's row has no usable group
-	c := newTestClient(t, f)
-	if _, err := c.Scope(context.Background()); !errors.Is(err, ErrProjectNotListed) {
-		t.Fatalf("err = %v, want ErrProjectNotListed", err)
-	}
-}
-
+// A failed project read fails Scope with the error of its kind, never falls
+// back to a pinned group, and is not cached.
 func TestScope_LookupFailures(t *testing.T) {
-	t.Run("refused", func(t *testing.T) {
-		f := newFakeAPI(t)
-		c := newTestClient(t, f, WithTokenSource(StaticToken(fakeJWT(t, appClaims(1)))))
-		f.setProjectsHandler(func(w http.ResponseWriter, _ *http.Request) {
-			writeJSON(w, http.StatusForbidden, map[string]any{"code": "FORBIDDEN", "message": "no"})
-		})
-		_, err := c.Scope(context.Background())
-		var apiErr *APIError
-		if !errors.As(err, &apiErr) || apiErr.StatusCode != http.StatusForbidden || apiErr.Path != "/external/v1/projects" {
-			t.Fatalf("err = %v, want a 403 *APIError on /v1/projects", err)
+	status := func(want int) func(error) bool {
+		return func(err error) bool {
+			var a *APIError
+			return errors.As(err, &a) && a.StatusCode == want && a.Path == projectPath(testProject)
 		}
-	})
-	t.Run("not JSON", func(t *testing.T) {
-		f := newFakeAPI(t)
-		c := newTestClient(t, f, WithTokenSource(StaticToken(fakeJWT(t, appClaims(1)))))
-		f.setProjectsHandler(func(w http.ResponseWriter, _ *http.Request) {
-			_, _ = w.Write([]byte("<html>"))
-		})
-		if _, err := c.Scope(context.Background()); err == nil {
-			t.Fatal("want a decode error")
+	}
+	undecodable := func(err error) bool {
+		var de *DecodeError
+		return errors.As(err, &de) && de.Source == "api" &&
+			de.Op == "GET "+strings.TrimPrefix(projectPath(testProject), "/external")
+	}
+	for name, tt := range map[string]struct {
+		serve  http.HandlerFunc
+		want   func(error) bool
+		reads  int64
+		absent bool // matches ErrProjectNotListed
+	}{
+		"401":       {serve: answer(401, `{"code":"UNAUTHORIZED"}`), want: status(401), reads: 2}, // replayed once with a new token
+		"403":       {serve: answer(403, `{"code":"FORBIDDEN"}`), want: status(403), reads: 1},
+		"404":       {serve: answer(404, `{"code":"NOT_FOUND"}`), want: status(404), reads: 1, absent: true},
+		"500":       {serve: answer(500, `{"code":"INTERNAL"}`), want: status(500), reads: 1},
+		"not JSON":  {serve: htmlAsJSON, want: undecodable, reads: 1},
+		"empty":     {serve: answer(200, ""), want: undecodable, reads: 1},
+		"truncated": {serve: cutShort, want: undecodable, reads: 1},
+		"no answer": {serve: hangUp, want: func(err error) bool {
+			var a *APIError
+			var de *DecodeError
+			return err != nil && !errors.As(err, &a) && !errors.As(err, &de)
+		}, reads: 1},
+	} {
+		for pin, opts := range map[string][]Option{
+			"unpinned": nil,
+			"pinned":   {WithProjectGroup(otherGroup), WithGroupLookup()},
+		} {
+			t.Run(name+"/"+pin, func(t *testing.T) {
+				f := newFakeAPI(t)
+				c := newTestClient(t, f, append([]Option{WithTokenSource(StaticToken(fakeJWT(t, appClaims(1))))}, opts...)...)
+				f.setGroupHandler(tt.serve)
+				s, err := c.Scope(context.Background())
+				if !tt.want(err) || s != (Scope{}) {
+					t.Errorf("Scope = %+v, %v (%T)", s, err, err)
+				}
+				if got := errors.Is(err, ErrProjectNotListed); got != tt.absent {
+					t.Errorf("ErrProjectNotListed matched = %v, want %v: %v", got, tt.absent, err)
+				}
+				if tt.absent && !strings.Contains(fmt.Sprint(err), testProject.String()) {
+					t.Errorf("err = %v does not name the project", err)
+				}
+				if got := f.groupCalls.Load(); got != tt.reads {
+					t.Errorf("project reads = %d, want %d", got, tt.reads)
+				}
+
+				f.setGroupHandler(nil)
+				if s, err = c.Scope(context.Background()); err != nil || s.ProjectGroupID != testGroup {
+					t.Errorf("after the failure: Scope = %+v, %v; want group %s", s, err, testGroup)
+				}
+				if got := f.groupCalls.Load(); got != tt.reads+1 {
+					t.Errorf("project reads after the retry = %d, want %d", got, tt.reads+1)
+				}
+			})
 		}
+	}
+}
+
+// A 404 of the token endpoint during the read says nothing about the project.
+func TestScope_TokenNotFoundIsNotAnUnknownProject(t *testing.T) {
+	f := newFakeAPI(t)
+	c := newTestClient(t, f)
+	f.setGroupHandler(func(w http.ResponseWriter, r *http.Request) {
+		f.issueStatus.Store(http.StatusNotFound)
+		f.refreshStatus.Store(http.StatusNotFound)
+		answer(http.StatusUnauthorized, `{"code":"UNAUTHORIZED"}`)(w, r)
 	})
-	t.Run("transport", func(t *testing.T) {
-		f := newFakeAPI(t)
-		c := newTestClient(t, f, WithTokenSource(StaticToken(fakeJWT(t, appClaims(1)))))
-		f.srv.Close()
-		if _, err := c.Scope(context.Background()); err == nil {
-			t.Fatal("want a transport error")
-		}
-	})
+	_, err := c.Scope(context.Background())
+	var a *APIError
+	if !errors.As(err, &a) || a.StatusCode != http.StatusNotFound || errors.Is(err, ErrProjectNotListed) {
+		t.Errorf("err = %v, want the token endpoint's 404 alone", err)
+	}
+}
+
+// cutShort announces more of the body than it sends.
+func cutShort(w http.ResponseWriter, _ *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("Content-Length", "200")
+	w.WriteHeader(http.StatusOK)
+	_, _ = w.Write([]byte(`{"id":`))
+}
+
+func TestScope_NoRequest(t *testing.T) {
 	t.Run("bad base URL", func(t *testing.T) {
 		f := newFakeAPI(t)
 		c := newTestClient(t, f, WithTokenSource(StaticToken(fakeJWT(t, appClaims(1)))))
@@ -188,10 +275,29 @@ func TestScope_ClaimlessTakesTheGivenProject(t *testing.T) {
 			if s != want {
 				t.Errorf("Scope = %+v, want %+v", s, want)
 			}
-			if f.projectCalls.Load() != 0 {
-				t.Error("the projects lookup ran for an app without a project")
+			if f.groupCalls.Load() != 0 {
+				t.Error("the project was read despite the pinned group")
 			}
 		})
+	}
+}
+
+// With WithGroupLookup the pin still has to be there, and the group read for
+// the given project wins over it.
+func TestScope_ClaimlessGroupLookup(t *testing.T) {
+	f := newFakeAPI(t)
+	f.setGroupHandler(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != projectPath(otherProj) {
+			t.Errorf("read %s, want the given project", r.URL.Path)
+		}
+		f.serveGroup(w, r)
+	})
+	c := newTestClient(t, f, WithTokenSource(StaticToken(fakeJWT(t, claimlessClaims()))),
+		WithProject(otherProj), WithProjectGroup(otherGroup), WithGroupLookup())
+	s, err := c.Scope(context.Background())
+	want := Scope{CompanyID: testCompany, ProjectGroupID: testGroup, ProjectID: otherProj}
+	if err != nil || s != want || f.groupCalls.Load() != 1 {
+		t.Errorf("Scope = %+v, %v after %d reads; want %+v after 1", s, err, f.groupCalls.Load(), want)
 	}
 }
 
@@ -203,6 +309,10 @@ func TestScope_ClaimlessWithoutProjectOrGroup(t *testing.T) {
 		"nothing":    {nil, EnvProjectID},
 		"group only": {[]Option{WithProjectGroup(otherGroup)}, EnvProjectID},
 		"no group":   {[]Option{WithProject(otherProj)}, EnvProjectGroupID},
+
+		"nothing but the lookup":  {[]Option{WithGroupLookup()}, EnvProjectID},
+		"group and lookup":        {[]Option{WithProjectGroup(otherGroup), WithGroupLookup()}, EnvProjectID},
+		"no group but the lookup": {[]Option{WithProject(otherProj), WithGroupLookup()}, EnvProjectGroupID},
 	} {
 		t.Run(name, func(t *testing.T) {
 			f := newFakeAPI(t)
@@ -211,8 +321,8 @@ func TestScope_ClaimlessWithoutProjectOrGroup(t *testing.T) {
 			if !errors.Is(err, ErrProjectRequired) || !strings.Contains(err.Error(), tt.hint) {
 				t.Fatalf("err = %v, want ErrProjectRequired naming %s", err, tt.hint)
 			}
-			if f.projectCalls.Load() != 0 {
-				t.Error("the projects lookup ran for an app without a project")
+			if f.groupCalls.Load() != 0 {
+				t.Error("a project was read for an app without a project or group")
 			}
 		})
 	}
@@ -271,27 +381,34 @@ func incoherent() error {
 }
 
 func TestInScope_ReResolvesOnceOnIncoherentHierarchy(t *testing.T) {
-	f := newFakeAPI(t)
-	c := newTestClient(t, f)
-	ctx := context.Background()
+	for name, opts := range map[string][]Option{
+		"nothing pinned":                nil,
+		"pinned, but the group is read": {WithProjectGroup(uuid.New()), WithGroupLookup()},
+	} {
+		t.Run(name, func(t *testing.T) {
+			f := newFakeAPI(t)
+			c := newTestClient(t, f, opts...)
+			ctx := context.Background()
 
-	var seen []uuid.UUID
-	err := c.InScope(ctx, func(s Scope) error {
-		seen = append(seen, s.ProjectGroupID)
-		if len(seen) == 1 {
-			f.setGroup(otherGroup) // the project moved
-			return incoherent()
-		}
-		return nil
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(seen) != 2 || seen[0] != testGroup || seen[1] != otherGroup {
-		t.Errorf("groups seen = %v", seen)
-	}
-	if s, _ := c.Scope(ctx); s.ProjectGroupID != otherGroup {
-		t.Error("the re-resolved scope was not cached")
+			var seen []uuid.UUID
+			err := c.InScope(ctx, func(s Scope) error {
+				seen = append(seen, s.ProjectGroupID)
+				if len(seen) == 1 {
+					f.setGroup(otherGroup) // the project moved
+					return incoherent()
+				}
+				return nil
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(seen) != 2 || seen[0] != testGroup || seen[1] != otherGroup {
+				t.Errorf("groups seen = %v", seen)
+			}
+			if s, _ := c.Scope(ctx); s.ProjectGroupID != otherGroup || f.groupCalls.Load() != 2 {
+				t.Errorf("the re-resolved scope was not cached: %+v after %d reads", s, f.groupCalls.Load())
+			}
+		})
 	}
 }
 
@@ -301,8 +418,8 @@ func TestInScope_NoRetry(t *testing.T) {
 		c := newTestClient(t, f)
 		calls := 0
 		err := c.InScope(context.Background(), func(Scope) error { calls++; return incoherent() })
-		if !IsIncoherentScope(err) || calls != 1 || f.projectCalls.Load() != 2 {
-			t.Errorf("err=%v calls=%d lookups=%d", err, calls, f.projectCalls.Load())
+		if !IsIncoherentScope(err) || calls != 1 || f.groupCalls.Load() != 2 {
+			t.Errorf("err=%v calls=%d lookups=%d", err, calls, f.groupCalls.Load())
 		}
 	})
 	t.Run("pinned group", func(t *testing.T) {
@@ -310,8 +427,8 @@ func TestInScope_NoRetry(t *testing.T) {
 		c := newTestClient(t, f, WithProjectGroup(testGroup))
 		calls := 0
 		err := c.InScope(context.Background(), func(Scope) error { calls++; return incoherent() })
-		if !IsIncoherentScope(err) || calls != 1 || f.projectCalls.Load() != 0 {
-			t.Errorf("err=%v calls=%d lookups=%d", err, calls, f.projectCalls.Load())
+		if !IsIncoherentScope(err) || calls != 1 || f.groupCalls.Load() != 0 {
+			t.Errorf("err=%v calls=%d lookups=%d", err, calls, f.groupCalls.Load())
 		}
 	})
 	t.Run("other error", func(t *testing.T) {
@@ -372,10 +489,10 @@ func TestScope_WaiterHonoursContext(t *testing.T) {
 	c := newTestClient(t, f, WithTokenSource(StaticToken(fakeJWT(t, appClaims(1)))))
 	entered, release := make(chan struct{}), make(chan struct{})
 	var once sync.Once
-	f.setProjectsHandler(func(w http.ResponseWriter, r *http.Request) {
+	f.setGroupHandler(func(w http.ResponseWriter, r *http.Request) {
 		once.Do(func() { close(entered) })
 		<-release
-		f.serveProjects(w, r)
+		f.serveGroup(w, r)
 	})
 	ownerErr := make(chan error, 1)
 	go func() {
@@ -411,8 +528,8 @@ func TestScope_WaiterHonoursContext(t *testing.T) {
 	if err := <-ownerErr; err != nil {
 		t.Errorf("owner: %v", err)
 	}
-	if got := f.projectCalls.Load(); got != 1 {
-		t.Errorf("project lookups = %d, want 1 (the waiter shared the owner's flight)", got)
+	if got := f.groupCalls.Load(); got != 1 {
+		t.Errorf("project reads = %d, want 1 (the waiter shared the owner's flight)", got)
 	}
 }
 
@@ -422,7 +539,7 @@ func scopeWaitersShareFlight(t *testing.T, f *fakeAPI, c *Client, n int, serve h
 	t.Helper()
 	entered, release := make(chan struct{}), make(chan struct{})
 	var once sync.Once
-	f.setProjectsHandler(func(w http.ResponseWriter, r *http.Request) {
+	f.setGroupHandler(func(w http.ResponseWriter, r *http.Request) {
 		once.Do(func() { close(entered) })
 		<-release
 		serve(w, r)
@@ -457,7 +574,7 @@ type scopeResult struct {
 func TestScope_WaitersGetTheOwnersScope(t *testing.T) {
 	f := newFakeAPI(t)
 	c := newTestClient(t, f, WithTokenSource(StaticToken(fakeJWT(t, appClaims(1)))))
-	owner, waiters := scopeWaitersShareFlight(t, f, c, 5, f.serveProjects)
+	owner, waiters := scopeWaitersShareFlight(t, f, c, 5, f.serveGroup)
 	if owner.err != nil || owner.scope == (Scope{}) {
 		t.Fatalf("owner scope %+v, err %v", owner.scope, owner.err)
 	}
@@ -466,8 +583,8 @@ func TestScope_WaitersGetTheOwnersScope(t *testing.T) {
 			t.Errorf("waiter %d: scope %+v, err %v, want the owner's %+v", i, w.scope, w.err, owner.scope)
 		}
 	}
-	if got := f.projectCalls.Load(); got != 1 {
-		t.Errorf("project lookups = %d, want 1", got)
+	if got := f.groupCalls.Load(); got != 1 {
+		t.Errorf("project reads = %d, want 1", got)
 	}
 }
 
@@ -484,8 +601,8 @@ func TestScope_WaitersGetTheOwnersSharedError(t *testing.T) {
 			t.Errorf("waiter %d err = %v, want the owner's *DecodeError", i, w.err)
 		}
 	}
-	if got := f.projectCalls.Load(); got != 1 {
-		t.Errorf("project lookups = %d, want 1 (the error is shared, not retried)", got)
+	if got := f.groupCalls.Load(); got != 1 {
+		t.Errorf("project reads = %d, want 1 (the error is shared, not retried)", got)
 	}
 }
 
@@ -494,14 +611,14 @@ func TestScope_OwnerCancelDoesNotFailWaiters(t *testing.T) {
 	c := newTestClient(t, f, WithTokenSource(StaticToken(fakeJWT(t, appClaims(1)))))
 	entered := make(chan struct{})
 	var once sync.Once
-	f.setProjectsHandler(func(w http.ResponseWriter, r *http.Request) {
+	f.setGroupHandler(func(w http.ResponseWriter, r *http.Request) {
 		first := false
 		once.Do(func() { first = true; close(entered) })
 		if first {
 			<-r.Context().Done() // the owner's call is cut off
 			return
 		}
-		f.serveProjects(w, r)
+		f.serveGroup(w, r)
 	})
 	octx, ocancel := context.WithCancel(context.Background())
 	ownerErr := make(chan error, 1)
@@ -525,17 +642,6 @@ func TestScope_OwnerCancelDoesNotFailWaiters(t *testing.T) {
 	}
 }
 
-func TestScope_UndecodableIsDecodeError(t *testing.T) {
-	f := newFakeAPI(t)
-	c := newTestClient(t, f, WithTokenSource(StaticToken(fakeJWT(t, appClaims(1)))))
-	f.setProjectsHandler(htmlAsJSON)
-	_, err := c.Scope(context.Background())
-	var de *DecodeError
-	if !errors.As(err, &de) || de.Source != "api" || de.Op != "GET /v1/projects" {
-		t.Fatalf("err = %v (%T)", err, err)
-	}
-}
-
 func TestScope_Fixed(t *testing.T) {
 	f := newFakeAPI(t)
 	clearEnv(t)
@@ -551,8 +657,8 @@ func TestScope_Fixed(t *testing.T) {
 	if err != nil || s != fixed {
 		t.Fatalf("Scope = %+v, %v; want %+v", s, err, fixed)
 	}
-	if f.projectCalls.Load() != 0 || f.issues.Load() != 0 {
-		t.Error("a fixed scope read the projects or issued a token")
+	if f.groupCalls.Load() != 0 || f.issues.Load() != 0 {
+		t.Error("a fixed scope read the project or issued a token")
 	}
 
 	// An incoherent-scope refusal is returned as it is: a fixed scope is never
