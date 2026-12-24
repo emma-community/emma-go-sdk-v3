@@ -145,8 +145,8 @@ func TestScopedCalls_ReResolveIncoherentScope(t *testing.T) {
 			if err := tt.call(c); err != nil {
 				t.Fatal(err)
 			}
-			if calls := r.all(); len(calls) != 2 || f.projectCalls.Load() != 2 {
-				t.Errorf("calls = %d, group lookups = %d", len(calls), f.projectCalls.Load())
+			if calls := r.all(); len(calls) != 2 || f.groupCalls.Load() != 2 {
+				t.Errorf("calls = %d, group lookups = %d", len(calls), f.groupCalls.Load())
 			}
 		})
 	}
@@ -226,19 +226,5 @@ func TestPrice_PerPlace(t *testing.T) {
 	}
 	if body := r.last().body; !strings.Contains(body, `"perPlace":3`) || !strings.Contains(body, `"providerCodes":["HETZNER"]`) {
 		t.Errorf("price body %s", body)
-	}
-}
-
-func TestResolve_SkipsMalformedProjectRow(t *testing.T) {
-	f := newFakeAPI(t)
-	c := newTestClient(t, f)
-	f.setProjectsHandler(func(w http.ResponseWriter, _ *http.Request) {
-		good := `{"id":1597,"name":"app","globalId":"` + testProject.String() + `","projectGroupId":"` + testGroup.String() + `"}`
-		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write([]byte(`{"content":["not a row",{"id":"x","globalId":42},{"globalId":` + "null" + `},` + good + `],"last":true}`))
-	})
-	s, err := c.Scope(context.Background())
-	if err != nil || s.ProjectGroupID != testGroup {
-		t.Fatalf("Scope = %+v, %v: a malformed row must not hide the project", s, err)
 	}
 }

@@ -52,6 +52,7 @@ test run. `emma.Version()` reports the module version linked into your binary.
 
 - Go 1.27 or newer
 - Backend services at least at the versions deployed on staging on 2026-12-03: customer gateway v0.65.2, order broker v0.2.3, order fulfilment v0.20.0, catalog v0.9.3, order preset v0.2.1. Older ones may lack routes or fields the SDK calls.
+- For the project group lookup of `Client.Scope`, an API that serves `GET /external/v2/companies/{company}/projects/{project}`, which is newer than the versions above. Where it is missing the lookup fails with `ErrProjectNotListed` (HTTP 404): pin the group with `EMMA_PROJECT_GROUP_ID` or `WithProjectGroup`, without `WithGroupLookup`.
 - A service application with **MANAGE** access for writes and resolutions (configure, price, limits, shapes, plan, preset, order). READ is enough for reads; OPERATE is enough for `Instances().Do` with PAUSE, RESUME or REBOOT. Each method's doc names the level it needs.
 
 ## Status
@@ -80,12 +81,15 @@ scope, err := c.Scope(ctx) // company, project group, project, permission level
 `WithProject`, `WithScope`,
 `WithHTTPClient` and `WithUserAgent` win over them. Tokens are issued and
 refreshed for you. A service-app token carries no project group, so `Scope`
-looks it up in `GET /external/v1/projects` unless `EMMA_PROJECT_GROUP_ID` or
-`WithProjectGroup` pins it.
+reads it from the project, `GET /external/v2/companies/{company}/projects/{project}`
+(READ in the project is enough), unless `EMMA_PROJECT_GROUP_ID` or
+`WithProjectGroup` pins it. With `WithGroupLookup` it is read even when
+pinned, and the group read wins; use it to check credentials or a remembered
+group.
 
 A service app granted several projects, or the whole company, has a token
-without a project. Name the project it acts in, and its group, which cannot
-be looked up for such an app; one client per project:
+without a project. Name both the project it acts in and its group; one client
+per project:
 
 ```go
 c, err := emma.New(ctx, emma.WithProject(project), emma.WithProjectGroup(group))

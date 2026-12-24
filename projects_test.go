@@ -21,6 +21,7 @@ func TestProjects_EveryPage(t *testing.T) {
 		{"id": 4, "globalId": uuid.NewString(), "projectGroupId": otherGroup.String(), "name": "bad time", "createdAt": "yesterday"},
 		{"id": 5, "globalId": 7},
 	}
+	f.setListHandler(f.serveProjects)
 	c := newTestClient(t, f)
 	c.listPageSize = 2
 
@@ -42,7 +43,7 @@ func TestProjects_EveryPage(t *testing.T) {
 	if got[2].ID != testProject || got[2].ProjectGroupID != testGroup {
 		t.Errorf("last = %+v, want the app's project", got[2])
 	}
-	if n := f.projectCalls.Load(); n != 3 {
+	if n := f.listCalls.Load(); n != 3 {
 		t.Errorf("pages read = %d, want 3", n)
 	}
 }
@@ -61,6 +62,11 @@ func TestProjects_Failures(t *testing.T) {
 				return errors.As(err, &a) && a.StatusCode == http.StatusForbidden
 			},
 		},
+		"no answer": {h: hangUp, want: func(err error) bool { return err != nil }},
+		"cut short": {h: cutShort, want: func(err error) bool {
+			var de *DecodeError
+			return errors.As(err, &de) && de.Source == "api" && de.Op == "GET /v1/projects"
+		}},
 		"never last": {
 			h: func(w http.ResponseWriter, _ *http.Request) {
 				writeJSON(w, http.StatusOK, map[string]any{"content": []map[string]any{{"globalId": uuid.NewString(), "projectGroupId": testGroup.String()}}, "last": false})
@@ -70,7 +76,7 @@ func TestProjects_Failures(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			f := newFakeAPI(t)
-			f.setProjectsHandler(tc.h)
+			f.setListHandler(tc.h)
 			c := newTestClient(t, f)
 			got, err := c.Projects(context.Background())
 			if !tc.want(err) || got != nil {
@@ -82,11 +88,31 @@ func TestProjects_Failures(t *testing.T) {
 
 func TestProjects_Empty(t *testing.T) {
 	f := newFakeAPI(t)
-	f.setProjectsHandler(func(w http.ResponseWriter, _ *http.Request) {
+	f.setListHandler(func(w http.ResponseWriter, _ *http.Request) {
 		writeJSON(w, http.StatusOK, map[string]any{"content": []any{}, "last": false})
 	})
 	got, err := newTestClient(t, f).Projects(context.Background())
 	if err != nil || len(got) != 0 {
 		t.Errorf("Projects = %v, %v; want none", got, err)
+	}
+}
+
+func TestProjects_SkipsMalformedRows(t *testing.T) {
+	f := newFakeAPI(t)
+	good := `{"id":1597,"name":"app","globalId":"` + testProject.String() + `","projectGroupId":"` + testGroup.String() + `"}`
+	f.setListHandler(answer(http.StatusOK, `{"content":["not a row",{"id":"x","globalId":42},{"globalId":null},`+good+`],"last":true}`))
+	got, err := newTestClient(t, f).Projects(context.Background())
+	if err != nil || len(got) != 1 || got[0].ID != testProject || got[0].ProjectGroupID != testGroup {
+		t.Fatalf("Projects = %+v, %v: a malformed row must not hide the project", got, err)
+	}
+}
+
+func TestProjects_UndecodableIsDecodeError(t *testing.T) {
+	f := newFakeAPI(t)
+	f.setListHandler(htmlAsJSON)
+	_, err := newTestClient(t, f).Projects(context.Background())
+	var de *DecodeError
+	if !errors.As(err, &de) || de.Source != "api" || de.Op != "GET /v1/projects" {
+		t.Fatalf("err = %v (%T)", err, err)
 	}
 }
